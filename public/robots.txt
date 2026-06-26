@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thecapturewithus.com/sitemap.xml
