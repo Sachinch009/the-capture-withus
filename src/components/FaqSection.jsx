@@ -29,8 +29,8 @@ export default function FaqSection({ faqs }) {
   const list = faqs && faqs.length > 0 ? faqs : [];
   if (list.length === 0) return null;
   return (
-    <section className="pt-0 pb-24 max-w-4xl mx-auto px-6">
-      <div className="text-left mb-12">
+    <section className="pt-0 pb-12 md:pb-24 max-w-4xl mx-auto px-6">
+      <div className="text-left mb-8 md:mb-12">
         <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">Got Questions?</span>
         <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase text-[#f0ede8] mt-2">
           Frequently Asked Questions

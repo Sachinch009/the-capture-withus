@@ -61,9 +61,9 @@ export default function CallbackPage({ setCurrentPage }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16 min-h-[calc(100vh-80px)] grid lg:grid-cols-12 gap-12 items-start">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 min-h-[calc(100vh-80px)] grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       {/* About Studio Panel */}
-      <div className="lg:col-span-5 flex flex-col gap-8 text-left bg-[#111119] border border-[rgba(232,160,32,0.08)] p-8 sm:p-10 rounded-[32px]">
+      <div className="lg:col-span-5 flex flex-col gap-8 text-left bg-[#111119] border border-[rgba(232,160,32,0.08)] p-6 sm:p-10 rounded-[32px]">
         <div>
           <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">The Capture Studio</span>
           <h2 className="font-['Barlow_Condensed'] text-4xl font-extrabold uppercase text-[#f0ede8] mt-2">
@@ -126,7 +126,7 @@ export default function CallbackPage({ setCurrentPage }) {
       </div>
 
       {/* Callback Form Panel */}
-      <div className="lg:col-span-7 bg-[#111119] border border-[rgba(232,160,32,0.08)] p-8 sm:p-10 rounded-[32px] text-left">
+      <div className="lg:col-span-7 bg-[#111119] border border-[rgba(232,160,32,0.08)] p-6 sm:p-10 rounded-[32px] text-left">
         {success ? (
           <div className="flex flex-col items-center text-center py-12 gap-5">
             <div className="w-20 h-20 rounded-full bg-[#e8a020]/10 flex items-center justify-center text-[#e8a020] border-2 border-[#e8a020]/30 animate-pulse">

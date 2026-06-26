@@ -15,9 +15,9 @@ export default function CtaSection({ setCurrentPage, settings }) {
   };
 
   return (
-    <section className="py-20 border-t border-[rgba(232,160,32,0.08)] bg-[#07070c]">
+    <section className="py-12 md:py-20 border-t border-[rgba(232,160,32,0.08)] bg-[#07070c]">
       <div className="max-w-4xl mx-auto px-6 text-center flex flex-col gap-6 items-center">
-        <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase tracking-tight">
+        <h2 className="font-['Playfair_Display'] text-4xl sm:text-5xl lg:text-6xl font-bold italic tracking-wide leading-tight" style={{ wordSpacing: "0.08em" }}>
           {renderHeading()}
         </h2>
         <p className="text-sm sm:text-base text-[#8a8aa0] max-w-lg leading-relaxed">

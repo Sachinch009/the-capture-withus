@@ -5,8 +5,8 @@ export default function GallerySection({ gallery }) {
   // Double the list to support smooth loop marquee
   const marqueeList = [...list, ...list];
   return (
-    <section className="py-24 bg-[#0a0a12] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 mb-16 text-left">
+    <section className="py-12 md:py-24 bg-[#0a0a12] overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 mb-10 md:mb-16 text-left">
         <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">Visual Portfolio</span>
         <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase text-[#f0ede8] mt-2">
           Captured Moments

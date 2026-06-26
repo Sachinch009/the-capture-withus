@@ -40,6 +40,9 @@ const settingSchema = new mongoose.Schema(
     hero: {
       heading: { type: String, default: "" },
       subHeading: { type: String, default: "" },
+      image1: { type: String, default: "" },
+      image2: { type: String, default: "" },
+      image3: { type: String, default: "" },
     },
 
     // Footer

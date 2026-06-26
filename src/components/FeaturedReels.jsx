@@ -4,10 +4,10 @@ export default function FeaturedReels({ reels }) {
   if (activeReels.length === 0) return null;
 
   return (
-    <section className="pt-24 pb-0 bg-[#07070c]">
+    <section className="pt-12 md:pt-24 pb-0 bg-[#07070c]">
       <div className="max-w-7xl mx-auto px-6">
         {/* Section Header */}
-        <div className="text-left mb-16">
+        <div className="text-left mb-10 md:mb-16">
           <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">
             Featured Reels
           </span>
@@ -20,7 +20,7 @@ export default function FeaturedReels({ reels }) {
         </div>
 
         {/* Reels Layout Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
           {activeReels.map((reel) => (
             <a
               key={reel._id}

@@ -146,7 +146,7 @@ function PublicSite() {
     <div className="min-h-screen bg-[#07070c] text-[#f0ede8] font-['DM_Sans'] antialiased selection:bg-[#e8a020]/30 selection:text-[#e8a020]">
       <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} settings={settings} />
 
-      <main className="pt-20">
+      <main className="pt-14 sm:pt-20">
         <AnimatePresence mode="wait">
           {currentPage === "home" ? (
             <motion.div

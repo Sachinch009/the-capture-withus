@@ -4,8 +4,8 @@ const ICON_MAP = { Star, Camera, Zap, MapPin };
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-24 max-w-7xl mx-auto px-6">
-      <div className="text-center mb-14">
+    <section className="py-12 md:py-24 max-w-7xl mx-auto px-6">
+      <div className="text-center mb-8 md:mb-14">
         <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">Why Work With Us</span>
         <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase text-[#f0ede8] mt-2">
           Why Choose Us

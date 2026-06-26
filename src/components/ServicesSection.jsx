@@ -13,8 +13,8 @@ export default function ServicesSection({ setCurrentPage, services }) {
   if (list.length === 0) return null;
 
   return (
-    <section id="services" className="py-24 max-w-7xl mx-auto px-6 scroll-mt-20">
-      <div className="text-left mb-16">
+    <section id="services" className="py-12 md:py-24 max-w-7xl mx-auto px-6 scroll-mt-20">
+      <div className="text-left mb-10 md:mb-16">
         <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">What We Offer</span>
         <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase text-[#f0ede8] mt-2">
           Our Services
@@ -33,7 +33,7 @@ export default function ServicesSection({ setCurrentPage, services }) {
               <div className="absolute -inset-[1px] rounded-[28px] bg-gradient-to-r from-[#e8a020]/0 via-[#e8a020]/0 to-[#e8a020]/0 group-hover:from-[#e8a020]/40 group-hover:via-[#f5c269]/20 group-hover:to-[#e8a020]/40 transition-all duration-700 blur-[0.5px]" />
 
               {/* Card */}
-              <div className="relative rounded-[28px] bg-[#0e0e18]/90 backdrop-blur-sm border border-white/[0.04] group-hover:border-transparent p-8 flex gap-6 items-start overflow-hidden transition-all duration-500 hover:translate-y-[-4px] h-full">
+              <div className="relative rounded-[28px] bg-[#0e0e18]/90 backdrop-blur-sm border border-white/[0.04] group-hover:border-transparent p-5 sm:p-8 flex gap-4 sm:gap-6 items-start overflow-hidden transition-all duration-500 hover:translate-y-[-4px] h-full">
 
                 {/* Background mesh gradient */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
@@ -46,7 +46,7 @@ export default function ServicesSection({ setCurrentPage, services }) {
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#e8a020]/15 to-[#e8a020]/5 border border-[#e8a020]/10 flex items-center justify-center text-[#e8a020] group-hover:from-[#e8a020] group-hover:to-[#b37010] group-hover:text-[#07070c] group-hover:border-[#e8a020] group-hover:shadow-[0_0_24px_rgba(232,160,32,0.35)] transition-all duration-500">
                     <Icon className="w-6 h-6" />
                   </div>
-                  <span className="font-['Barlow_Condensed'] text-[40px] font-black text-white/[0.04] leading-none select-none group-hover:text-[#e8a020]/10 transition-colors duration-500">
+                  <span className="font-['Barlow_Condensed'] text-[28px] sm:text-[40px] font-black text-white/[0.04] leading-none select-none group-hover:text-[#e8a020]/10 transition-colors duration-500">
                     0{idx + 1}
                   </span>
                 </div>

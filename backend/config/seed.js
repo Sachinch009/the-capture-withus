@@ -90,6 +90,9 @@ async function seed() {
           heading: "We capture stories worth re-living.",
           subHeading:
             "We craft cinematic wedding films, pre-wedding stories, and full event coverage — from birthdays to brand campaigns. Based in Mathura, delivering nationwide.",
+          image1: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop&q=85",
+          image2: "https://images.unsplash.com/photo-1529634597503-139d3726fed5?w=500&h=400&fit=crop&q=85",
+          image3: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&h=400&fit=crop&q=85",
         },
         footer: {
           copyright: "© {year} The Capture With Us. All rights reserved.",

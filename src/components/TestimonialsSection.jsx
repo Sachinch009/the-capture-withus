@@ -1,5 +1,14 @@
 import { Star } from "lucide-react";
 
+function getInitials(name = "") {
+  if (!name) return "";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) {
+    return parts[0].substring(0, 2).toUpperCase();
+  }
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 export default function TestimonialsSection({ testimonials }) {
   const list = testimonials && testimonials.length > 0 ? testimonials : [];
 
@@ -7,7 +16,7 @@ export default function TestimonialsSection({ testimonials }) {
 
   return (
     <section className="pt-0 pb-12 max-w-7xl mx-auto px-6">
-      <div className="text-center mb-14">
+      <div className="text-center mb-8 md:mb-14">
         <span className="text-xs font-semibold text-[#e8a020] tracking-widest uppercase">Client Feedback</span>
         <h2 className="font-['Barlow_Condensed'] text-4xl sm:text-5xl font-black uppercase text-[#f0ede8] mt-2">
           Trusted by Our Clients
@@ -56,9 +65,9 @@ export default function TestimonialsSection({ testimonials }) {
                     className="w-10 h-10 object-cover rounded-full border border-[#e8a020]/15"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#e8a020]/20 to-[#e8a020]/5 border border-[#e8a020]/15 flex items-center justify-center">
-                    <span className="font-['Barlow_Condensed'] text-sm font-bold text-[#e8a020]">
-                      {t.name.split(" ").map(n => n[0]).join("")}
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#e8a020]/20 to-[#e8a020]/5 border border-[#e8a020]/15 flex items-center justify-center select-none">
+                    <span className="text-[12px] font-bold text-[#e8a020] uppercase tracking-wider">
+                      {getInitials(t.name)}
                     </span>
                   </div>
                 )}

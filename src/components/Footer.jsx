@@ -22,7 +22,7 @@ export default function Footer({ setCurrentPage, settings }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
 
           {/* Column 1 — Brand */}
-          <div className="flex flex-col gap-5 lg:col-span-1">
+          <div className="flex flex-col items-center sm:items-start text-center sm:text-left gap-5 lg:col-span-1">
             <div className="flex items-center gap-2.5">
               {logo ? (
                 <img

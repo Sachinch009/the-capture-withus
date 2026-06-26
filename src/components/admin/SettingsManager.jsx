@@ -9,6 +9,9 @@ export default function SettingsManager() {
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
+  const [uploadingHero1, setUploadingHero1] = useState(false);
+  const [uploadingHero2, setUploadingHero2] = useState(false);
+  const [uploadingHero3, setUploadingHero3] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
   const [adminsList, setAdminsList] = useState([]);
   const [newAdmin, setNewAdmin] = useState({ name: "", email: "", password: "" });
@@ -153,7 +156,7 @@ export default function SettingsManager() {
     contact: { phone: "", whatsapp: "", email: "", address: "", googleMaps: "" },
     social: { instagram: "", facebook: "", youtube: "", x: "", linkedin: "" },
     seo: { metaTitle: "", metaDescription: "" },
-    hero: { heading: "", subHeading: "" },
+    hero: { heading: "", subHeading: "", image1: "", image2: "", image3: "" },
     footer: { copyright: "", tagline: "" },
     cta: { heading: "", description: "", buttonText: "" },
     featuredCoverage: [],
@@ -302,7 +305,7 @@ export default function SettingsManager() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8 bg-[#0e0e18]/80 border border-white/[0.04] p-8 rounded-3xl">
+      <form onSubmit={handleSubmit} className="space-y-8 bg-[#0e0e18]/80 border border-white/[0.04] p-5 sm:p-8 rounded-3xl">
         
         {/* Tab 1: General & Branding */}
         {activeTab === "general" && (
@@ -453,6 +456,97 @@ export default function SettingsManager() {
                   onChange={(e) => handleChange("hero", "subHeading", e.target.value)}
                   className="w-full px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none resize-none"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-white/[0.04] pt-6">
+              <div className="md:col-span-3">
+                <h2 className="text-base font-bold text-[#f0ede8] mb-1">Hero Collage Images</h2>
+                <p className="text-xs text-[#8a8aa0] mb-4">Upload custom images to replace the 3 images displayed below the navigation bar.</p>
+              </div>
+
+              {/* Image 1 */}
+              <div>
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 1 (Wedding Day / Main)</label>
+                <div className="flex gap-4 items-center">
+                  <input
+                    type="text"
+                    value={form.hero.image1}
+                    onChange={(e) => handleChange("hero", "image1", e.target.value)}
+                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
+                    placeholder="https://..."
+                  />
+                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
+                    {uploadingHero1 ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    Upload
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, "hero", "image1", setUploadingHero1)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Image 2 */}
+              <div>
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 2 (Pre-Wedding)</label>
+                <div className="flex gap-4 items-center">
+                  <input
+                    type="text"
+                    value={form.hero.image2}
+                    onChange={(e) => handleChange("hero", "image2", e.target.value)}
+                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
+                    placeholder="https://..."
+                  />
+                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
+                    {uploadingHero2 ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    Upload
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, "hero", "image2", setUploadingHero2)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Image 3 */}
+              <div>
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 3 (Events)</label>
+                <div className="flex gap-4 items-center">
+                  <input
+                    type="text"
+                    value={form.hero.image3}
+                    onChange={(e) => handleChange("hero", "image3", e.target.value)}
+                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
+                    placeholder="https://..."
+                  />
+                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
+                    {uploadingHero3 ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    Upload
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, "hero", "image3", setUploadingHero3)}
+                    />
+                  </label>
+                </div>
               </div>
             </div>
 

@@ -6,6 +6,10 @@ backend/node_modules/
 .env
 backend/.env
 
+# Uploads and Assets
+backend/uploads/
+test_assets/
+
 # Build output
 dist/
 
@@ -20,3 +24,4 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+

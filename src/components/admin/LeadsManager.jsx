@@ -266,7 +266,8 @@ export default function LeadsManager() {
 
       {/* Leads Table */}
       <div className="bg-[#0e0e18]/80 border border-white/[0.04] rounded-3xl overflow-hidden">
-        <table className="w-full text-left text-sm border-collapse">
+        <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-white/[0.04] text-[#8a8aa0] text-xs uppercase tracking-wider">
               <th className="p-6 font-semibold">Date</th>
@@ -349,12 +350,13 @@ export default function LeadsManager() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* View Lead Details Modal */}
       {viewingLead && (
-        <div className="fixed inset-0 bg-[#07070c]/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-          <div className="bg-[#0e0e18] border border-white/[0.04] rounded-3xl w-full max-w-lg p-8 shadow-2xl relative">
+        <div className="fixed inset-0 bg-[#07070c]/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+          <div className="bg-[#0e0e18] border border-white/[0.04] rounded-3xl w-full max-w-lg p-5 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setViewingLead(null)}
               className="absolute top-6 right-6 text-[#8a8aa0] hover:text-[#f0ede8] cursor-pointer"
@@ -430,7 +432,7 @@ export default function LeadsManager() {
               </div>
 
               {/* Action buttons */}
-              <div className="flex justify-between items-center pt-6 border-t border-white/[0.04]">
+              <div className="flex flex-wrap justify-between items-center pt-6 border-t border-white/[0.04] gap-3">
                 <div className="flex gap-2">
                   <button
                     onClick={() => updateStatus(viewingLead._id, "Contacted")}
