@@ -1,6 +1,6 @@
 # The Capture WithUs
 
-A production-ready full-stack agency website built for **The Capture WithUs**, a premium photography, videography, and digital marketing studio based in Mathura, Uttar Pradesh.
+A production-ready full-stack agency website developed for The Capture With Us, a premium photography, videography, and digital marketing Agency based in Mathura, Uttar Pradesh. The application provides a modern, responsive user experience backed by a secure and scalable architecture. It includes a custom Admin CMS for managing website content, services, galleries, testimonials, FAQs, featured reels, and client enquiries, along with automated email notifications, JWT-based authentication, and a RESTful API. Designed with an emphasis on performance, security, maintainability, and real-world production deployment.
 
 ## Features
 
