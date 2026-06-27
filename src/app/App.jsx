@@ -162,7 +162,7 @@ function PublicSite() {
               <WhyChooseUs />
               <GallerySection gallery={gallery} />
               <FeaturedReels reels={reels} />
-              <InstagramFollowCta />
+              <InstagramFollowCta settings={settings} />
               <FeaturedCoverage />
               <TestimonialsSection testimonials={testimonials} />
               <FaqSection faqs={faqs} />
