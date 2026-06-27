@@ -153,7 +153,7 @@ export default function SettingsManager() {
 
   const [form, setForm] = useState({
     business: { name: "", tagline: "", about: "", logo: "", favicon: "", hours: "" },
-    contact: { phone: "", whatsapp: "", email: "", address: "", googleMaps: "" },
+    contact: { phone: "", whatsapp: "", whatsappMessage: "", email: "", address: "", googleMaps: "" },
     social: { instagram: "", facebook: "", youtube: "", x: "", linkedin: "" },
     seo: { metaTitle: "", metaDescription: "" },
     hero: {
@@ -172,6 +172,7 @@ export default function SettingsManager() {
     footer: { copyright: "", tagline: "" },
     cta: { heading: "", description: "", buttonText: "" },
     featuredCoverage: [],
+    whyChooseUs: [],
   });
 
   useEffect(() => {
@@ -191,6 +192,7 @@ export default function SettingsManager() {
             footer: { ...form.footer, ...(data.footer || {}) },
             cta: { ...form.cta, ...(data.cta || {}) },
             featuredCoverage: data.featuredCoverage || [],
+            whyChooseUs: data.whyChooseUs || [],
           });
         } else {
           toast.error("Failed to load settings.");
@@ -283,6 +285,7 @@ export default function SettingsManager() {
     { id: "general", label: "General & Branding" },
     { id: "hero-cta", label: "Hero & Call To Action" },
     { id: "featured", label: "Featured Coverage" },
+    { id: "why-choose-us", label: "Why Choose Us" },
     { id: "contact-social", label: "Contact & Socials" },
     { id: "seo", label: "SEO Settings" },
     { id: "profile", label: "My Profile" },
@@ -847,6 +850,121 @@ export default function SettingsManager() {
           </div>
         )}
 
+        {/* Tab: Why Choose Us */}
+        {activeTab === "why-choose-us" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-base font-bold text-[#f0ede8] mb-1">Why Choose Us Pillars</h2>
+              <p className="text-xs text-[#8a8aa0]">Add, edit, or delete the business pillars shown on the homepage.</p>
+            </div>
+
+            <div className="space-y-4">
+              {(!form.whyChooseUs || form.whyChooseUs.length === 0) ? (
+                <div className="text-center py-8 bg-white/[0.01] border border-white/[0.04] rounded-2xl">
+                  <p className="text-xs text-[#8a8aa0]">No business pillars configured. Falling back to static defaults.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm(prev => ({
+                        ...prev,
+                        whyChooseUs: [
+                          { iconEmoji: "⭐", title: "Experienced Team", desc: "A skilled team with extensive experience across weddings, celebrations, live events, and brand projects, committed to delivering exceptional results with every assignment." },
+                          { iconEmoji: "📷", title: "Professional Photography & Films", desc: "High-quality photography and cinematic videography powered by professional equipment, creative direction, and meticulous post-production." },
+                          { iconEmoji: "⚡", title: "Fast Turnaround & Reliable Delivery", desc: "Efficient workflows ensure timely delivery of photos, films, and creative assets without compromising quality or attention to detail." },
+                          { iconEmoji: "📍", title: "Available Across Uttar Pradesh & Beyond", desc: "Based in Mathura and available for projects across Pan India, bringing professional coverage wherever your event or campaign takes place." }
+                        ]
+                      }));
+                    }}
+                    className="mt-3 px-4 py-2 bg-[#e8a020]/10 border border-[#e8a020]/25 hover:bg-[#e8a020]/15 text-[#e8a020] rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+                  >
+                    Load Default Pillars
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {form.whyChooseUs.map((item, index) => (
+                    <div key={index} className="flex flex-col gap-4 p-4 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl relative">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = form.whyChooseUs.filter((_, i) => i !== index);
+                          setForm(prev => ({ ...prev, whyChooseUs: updated }));
+                        }}
+                        className="absolute top-4 right-4 p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 transition-colors cursor-pointer"
+                        title="Remove pillar"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div className="md:col-span-2 space-y-1">
+                          <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Emoji Icon</label>
+                          <input
+                            type="text"
+                            value={item.iconEmoji}
+                            onChange={(e) => {
+                              const updated = [...form.whyChooseUs];
+                              updated[index].iconEmoji = e.target.value;
+                              setForm(prev => ({ ...prev, whyChooseUs: updated }));
+                            }}
+                            className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none text-center"
+                            placeholder="e.g. ⭐"
+                          />
+                        </div>
+
+                        <div className="md:col-span-10 space-y-1">
+                          <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Pillar Title</label>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) => {
+                              const updated = [...form.whyChooseUs];
+                              updated[index].title = e.target.value;
+                              setForm(prev => ({ ...prev, whyChooseUs: updated }));
+                            }}
+                            className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                            placeholder="e.g. Experienced Team"
+                          />
+                        </div>
+
+                        <div className="md:col-span-12 space-y-1">
+                          <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Description</label>
+                          <textarea
+                            rows="2"
+                            value={item.desc}
+                            onChange={(e) => {
+                              const updated = [...form.whyChooseUs];
+                              updated[index].desc = e.target.value;
+                              setForm(prev => ({ ...prev, whyChooseUs: updated }));
+                            }}
+                            className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none resize-none"
+                            placeholder="Pillar details..."
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex justify-between items-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(prev => ({
+                      ...prev,
+                      whyChooseUs: [...(prev.whyChooseUs || []), { iconEmoji: "⭐", title: "", desc: "" }]
+                    }));
+                  }}
+                  className="px-4 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold cursor-pointer transition-colors text-[#f0ede8]"
+                >
+                  + Add New Pillar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Tab 3: Contact & Socials */}
         {activeTab === "contact-social" && (
           <div className="space-y-8">
@@ -870,6 +988,16 @@ export default function SettingsManager() {
                   value={form.contact.whatsapp}
                   onChange={(e) => handleChange("contact", "whatsapp", e.target.value)}
                   className="w-full px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">WhatsApp Default Chat Message</label>
+                <textarea
+                  rows="3"
+                  value={form.contact.whatsappMessage}
+                  onChange={(e) => handleChange("contact", "whatsappMessage", e.target.value)}
+                  placeholder="e.g. Hi! I visited your website and would like to know more about your services."
+                  className="w-full px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none resize-none"
                 />
               </div>
               <div>

@@ -82,6 +82,10 @@ export async function updateSettings(req, res) {
       settings.featuredCoverage = req.body.featuredCoverage;
     }
 
+    if (req.body.whyChooseUs) {
+      settings.whyChooseUs = req.body.whyChooseUs;
+    }
+
     await settings.save();
 
     // Log this action

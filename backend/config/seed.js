@@ -69,6 +69,7 @@ async function seed() {
         contact: {
           phone: "+917579595048",
           whatsapp: "917579595048",
+          whatsappMessage: "Hi! I visited your website and I'm interested in your photography/videography services. Can we discuss?",
           email: "hello@thecapturewithus.com",
           address: "Mathura, Uttar Pradesh",
           googleMaps: "",
@@ -110,6 +111,28 @@ async function seed() {
             "Whether it's your wedding, a brand campaign, or a celebration — let's make it cinematic.",
           buttonText: "Get Started",
         },
+        whyChooseUs: [
+          {
+            iconEmoji: "⭐",
+            title: "Experienced Team",
+            desc: "A skilled team with extensive experience across weddings, celebrations, live events, and brand projects, committed to delivering exceptional results with every assignment."
+          },
+          {
+            iconEmoji: "📷",
+            title: "Professional Photography & Films",
+            desc: "High-quality photography and cinematic videography powered by professional equipment, creative direction, and meticulous post-production."
+          },
+          {
+            iconEmoji: "⚡",
+            title: "Fast Turnaround & Reliable Delivery",
+            desc: "Efficient workflows ensure timely delivery of photos, films, and creative assets without compromising quality or attention to detail."
+          },
+          {
+            iconEmoji: "📍",
+            title: "Available Across Uttar Pradesh & Beyond",
+            desc: "Based in Mathura and available for projects across Pan India, bringing professional coverage wherever your event or campaign takes place."
+          }
+        ]
       });
       console.log("✅ Default settings created.");
     } else {

@@ -16,6 +16,7 @@ const settingSchema = new mongoose.Schema(
     contact: {
       phone: { type: String, default: "" },
       whatsapp: { type: String, default: "" },
+      whatsappMessage: { type: String, default: "" },
       email: { type: String, default: "" },
       address: { type: String, default: "" },
       googleMaps: { type: String, default: "" },
@@ -69,6 +70,15 @@ const settingSchema = new mongoose.Schema(
       {
         name: { type: String, default: "" },
         image: { type: String, default: "" },
+      }
+    ],
+
+    // Why Choose Us Section
+    whyChooseUs: [
+      {
+        iconEmoji: { type: String, default: "" },
+        title: { type: String, default: "" },
+        desc: { type: String, default: "" },
       }
     ],
   },

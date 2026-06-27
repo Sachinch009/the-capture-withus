@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 export default function WhatsAppButton({ settings }) {
   const whatsapp = settings?.contact?.whatsapp || "917579595048";
-  const whatsappMessage = "Hi! I visited your website and I'm interested in your photography/videography services. Can we discuss?";
+  const whatsappMessage = settings?.contact?.whatsappMessage || "Hi! I visited your website and I'm interested in your photography/videography services. Can we discuss?";
   return (
     <a
       href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}`}

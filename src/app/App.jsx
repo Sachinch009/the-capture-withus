@@ -159,7 +159,7 @@ function PublicSite() {
               <HeroSection setCurrentPage={setCurrentPage} settings={settings} />
               <MovingText />
               <ServicesSection setCurrentPage={setCurrentPage} services={services} />
-              <WhyChooseUs />
+              <WhyChooseUs settings={settings} />
               <GallerySection gallery={gallery} />
               <FeaturedReels reels={reels} />
               <InstagramFollowCta settings={settings} />
