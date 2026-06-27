@@ -93,6 +93,12 @@ async function seed() {
           image1: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop&q=85",
           image2: "https://images.unsplash.com/photo-1529634597503-139d3726fed5?w=500&h=400&fit=crop&q=85",
           image3: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&h=400&fit=crop&q=85",
+          stat1Number: "150+",
+          stat1Label: "Shoots Delivered",
+          stat2Number: "50+",
+          stat2Label: "Happy Clients",
+          stat3Number: "2+ Yrs",
+          stat3Label: "In The Field",
         },
         footer: {
           copyright: "© {year} The Capture With Us. All rights reserved.",

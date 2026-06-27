@@ -156,7 +156,19 @@ export default function SettingsManager() {
     contact: { phone: "", whatsapp: "", email: "", address: "", googleMaps: "" },
     social: { instagram: "", facebook: "", youtube: "", x: "", linkedin: "" },
     seo: { metaTitle: "", metaDescription: "" },
-    hero: { heading: "", subHeading: "", image1: "", image2: "", image3: "" },
+    hero: {
+      heading: "",
+      subHeading: "",
+      image1: "",
+      image2: "",
+      image3: "",
+      stat1Number: "",
+      stat1Label: "",
+      stat2Number: "",
+      stat2Label: "",
+      stat3Number: "",
+      stat3Label: ""
+    },
     footer: { copyright: "", tagline: "" },
     cta: { heading: "", description: "", buttonText: "" },
     featuredCoverage: [],
@@ -546,6 +558,88 @@ export default function SettingsManager() {
                       onChange={(e) => handleImageUpload(e, "hero", "image3", setUploadingHero3)}
                     />
                   </label>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-white/[0.04] pt-6">
+              <div className="md:col-span-3">
+                <h2 className="text-base font-bold text-[#f0ede8] mb-1">Hero Section Statistics</h2>
+                <p className="text-xs text-[#8a8aa0] mb-4">Update the stats counters and labels shown at the bottom of the hero text.</p>
+              </div>
+
+              {/* Stat 1 */}
+              <div className="p-5 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl space-y-4">
+                <h3 className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Statistic 1</h3>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Number / Value (e.g. 150+)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat1Number}
+                    onChange={(e) => handleChange("hero", "stat1Number", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="150+"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Label (e.g. Shoots Delivered)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat1Label}
+                    onChange={(e) => handleChange("hero", "stat1Label", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="Shoots Delivered"
+                  />
+                </div>
+              </div>
+
+              {/* Stat 2 */}
+              <div className="p-5 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl space-y-4">
+                <h3 className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Statistic 2</h3>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Number / Value (e.g. 50+)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat2Number}
+                    onChange={(e) => handleChange("hero", "stat2Number", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="50+"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Label (e.g. Happy Clients)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat2Label}
+                    onChange={(e) => handleChange("hero", "stat2Label", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="Happy Clients"
+                  />
+                </div>
+              </div>
+
+              {/* Stat 3 */}
+              <div className="p-5 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl space-y-4">
+                <h3 className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Statistic 3</h3>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Number / Value (e.g. 2+ Yrs)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat3Number}
+                    onChange={(e) => handleChange("hero", "stat3Number", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="2+ Yrs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Label (e.g. In The Field)</label>
+                  <input
+                    type="text"
+                    value={form.hero.stat3Label}
+                    onChange={(e) => handleChange("hero", "stat3Label", e.target.value)}
+                    className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                    placeholder="In The Field"
+                  />
                 </div>
               </div>
             </div>

@@ -43,6 +43,12 @@ const settingSchema = new mongoose.Schema(
       image1: { type: String, default: "" },
       image2: { type: String, default: "" },
       image3: { type: String, default: "" },
+      stat1Number: { type: String, default: "150+" },
+      stat1Label: { type: String, default: "Shoots Delivered" },
+      stat2Number: { type: String, default: "50+" },
+      stat2Label: { type: String, default: "Happy Clients" },
+      stat3Number: { type: String, default: "2+ Yrs" },
+      stat3Label: { type: String, default: "In The Field" },
     },
 
     // Footer

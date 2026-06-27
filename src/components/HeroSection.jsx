@@ -4,6 +4,14 @@ export default function HeroSection({ setCurrentPage, settings }) {
   const image1 = settings?.hero?.image1 || "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop&q=85";
   const image2 = settings?.hero?.image2 || "https://images.unsplash.com/photo-1529634597503-139d3726fed5?w=500&h=400&fit=crop&q=85";
   const image3 = settings?.hero?.image3 || "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&h=400&fit=crop&q=85";
+  
+  const stat1Number = settings?.hero?.stat1Number || "150+";
+  const stat1Label = settings?.hero?.stat1Label || "Shoots Delivered";
+  const stat2Number = settings?.hero?.stat2Number || "50+";
+  const stat2Label = settings?.hero?.stat2Label || "Happy Clients";
+  const stat3Number = settings?.hero?.stat3Number || "2+ Yrs";
+  const stat3Label = settings?.hero?.stat3Label || "In The Field";
+
   const renderHeading = () => {
     if (!settings?.hero?.heading) {
       return (
@@ -71,9 +79,9 @@ export default function HeroSection({ setCurrentPage, settings }) {
           {/* Stats strip */}
           <div className="flex gap-5 sm:gap-8 md:gap-12 pt-6 border-t border-[rgba(232,160,32,0.1)] mt-4">
             {[
-              ["150+", "Shoots Delivered"],
-              ["50+", "Happy Clients"],
-              ["2+ Yrs", "In The Field"]
+              [stat1Number, stat1Label],
+              [stat2Number, stat2Label],
+              [stat3Number, stat3Label]
             ].map(([stat, label]) => (
               <div key={label} className="flex flex-col">
                 <span className="font-['Barlow_Condensed'] text-3xl font-extrabold text-[#e8a020]">{stat}</span>
