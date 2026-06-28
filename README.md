@@ -38,18 +38,79 @@ A production-ready full-stack agency website developed for The Capture With Us, 
 ```
 .
 ├── backend
+│   ├── config
+│   │   └── seed.js
 │   ├── controllers
+│   │   ├── authController.js
+│   │   ├── callbacksController.js
+│   │   ├── faqsController.js
+│   │   ├── galleryController.js
+│   │   ├── logsController.js
+│   │   ├── reelsController.js
+│   │   ├── servicesController.js
+│   │   ├── settingsController.js
+│   │   └── testimonialsController.js
 │   ├── middleware
+│   │   ├── auth.js
+│   │   └── validate.js
 │   ├── models
+│   │   ├── ActivityLog.js
+│   │   ├── Admin.js
+│   │   ├── Callback.js
+│   │   ├── Faq.js
+│   │   ├── Gallery.js
+│   │   ├── Reel.js
+│   │   ├── Service.js
+│   │   ├── Setting.js
+│   │   └── Testimonial.js
 │   ├── routes
+│   │   ├── authRoutes.js
+│   │   ├── callbacksRoutes.js
+│   │   ├── faqsRoutes.js
+│   │   ├── galleryRoutes.js
+│   │   ├── logsRoutes.js
+│   │   ├── reelsRoutes.js
+│   │   ├── servicesRoutes.js
+│   │   ├── settingsRoutes.js
+│   │   ├── testimonialsRoutes.js
+│   │   └── uploadRoutes.js
 │   ├── utils
+│   │   ├── logger.js
+│   │   └── storage.js
+│   ├── .env.example
+│   ├── package.json
 │   └── server.js
+│
+├── public
+│   ├── robots.txt
+│   └── sitemap.xml
+│
 ├── src
+│   ├── app
 │   ├── components
+│   │   ├── admin
+│   │   ├── CallbackPage.jsx
+│   │   ├── HeroSection.jsx
+│   │   ├── GallerySection.jsx
+│   │   ├── FeaturedReels.jsx
+│   │   ├── FeaturedCoverage.jsx
+│   │   ├── ServicesSection.jsx
+│   │   ├── TestimonialsSection.jsx
+│   │   ├── FaqSection.jsx
+│   │   ├── WhyChooseUs.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   └── ...
 │   ├── context
 │   ├── data
-│   └── styles
-└── public
+│   ├── styles
+│   └── main.jsx
+│
+├── .gitignore
+├── index.html
+├── package.json
+├── README.md
+└── vite.config.js
 ```
 
 ## Local Setup
