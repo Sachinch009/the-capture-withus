@@ -38,18 +38,34 @@ A production-ready full-stack agency website developed for The Capture With Us, 
 ```
 .
 ├── backend
+│   ├── config
 │   ├── controllers
 │   ├── middleware
 │   ├── models
 │   ├── routes
 │   ├── utils
+│   ├── .env.example
 │   └── server.js
+│
+├── public
+│   ├── robots.txt
+│   └── sitemap.xml
+│
 ├── src
+│   ├── app
 │   ├── components
+│   │   ├── admin
+│   │   └── public
 │   ├── context
 │   ├── data
-│   └── styles
-└── public
+│   ├── styles
+│   └── main.jsx
+│
+├── .gitignore
+├── index.html
+├── package.json
+├── README.md
+└── vite.config.js
 ```
 
 ## Local Setup
