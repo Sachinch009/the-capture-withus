@@ -28,7 +28,7 @@ export default function Footer({ setCurrentPage, settings }) {
                 <img
                   src={`${logo}?v=2`}
                   alt={businessName}
-                  className="h-9 sm:h-10 md:h-11 w-auto object-contain shrink-0"
+                  className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0"
                 />
               ) : (
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#e8a020] to-[#b37010] flex items-center justify-center shadow-[0_0_16px_rgba(232,160,32,0.2)] shrink-0 overflow-hidden">

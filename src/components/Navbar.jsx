@@ -36,10 +36,10 @@ export default function Navbar({ currentPage, setCurrentPage, settings }) {
             <img
               src={`${logo}?v=2`}
               alt={businessName}
-              className="h-8 sm:h-10 md:h-11 w-auto object-contain shrink-0 transition-transform group-hover:scale-105"
+              className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e8a020] to-[#b37010] flex items-center justify-center shadow-lg shadow-[#e8a020]/10 group-hover:scale-105 transition-transform shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e8a020] to-[#b37010] flex items-center justify-center shadow-lg shadow-[#e8a020]/10 shrink-0">
               <Camera className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#07070c]" strokeWidth={2.5} />
             </div>
           )}
