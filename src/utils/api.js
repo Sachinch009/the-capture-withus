@@ -11,22 +11,27 @@
  *    the Authorization Bearer token from localStorage for seamless cross-domain auth.
  */
 
-// Strip trailing slashes from API base
-export const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+// Strip trailing slashes and normalize host root (remove trailing /api if present)
+const rawBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+export const API_HOST = rawBase.endsWith("/api") ? rawBase.slice(0, -4) : rawBase;
+export const API_BASE = API_HOST ? `${API_HOST}/api` : "/api";
 
 /**
  * Resolves an API endpoint path.
  * Examples:
- *   apiUrl("/api/settings") -> "https://cwu-api.onrender.com/api/settings" (if VITE_API_URL set)
- *   apiUrl("/api/settings") -> "/api/settings" (if VITE_API_URL empty)
+ *   apiUrl("/api/settings") -> "http://localhost:5001/api/settings"
+ *   apiUrl("/settings")     -> "http://localhost:5001/api/settings"
  */
 export function apiUrl(path = "") {
   if (!path || typeof path !== "string") return "";
   if (path.startsWith("http://") || path.startsWith("https://")) {
     return path;
   }
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  return API_BASE ? `${API_BASE}${cleanPath}` : cleanPath;
+  let cleanPath = path.startsWith("/") ? path : `/${path}`;
+  if (!cleanPath.startsWith("/api")) {
+    cleanPath = `/api${cleanPath}`;
+  }
+  return API_HOST ? `${API_HOST}${cleanPath}` : cleanPath;
 }
 
 /**
@@ -44,7 +49,7 @@ export function mediaUrl(path = "") {
     return path;
   }
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  return API_BASE ? `${API_BASE}${cleanPath}` : cleanPath;
+  return API_HOST ? `${API_HOST}${cleanPath}` : cleanPath;
 }
 
 /**
