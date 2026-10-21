@@ -84,6 +84,11 @@ export default function TestimonialsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, image: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
@@ -211,13 +216,15 @@ export default function TestimonialsManager() {
                 <div className="flex justify-between items-start gap-4">
                   <div className="flex gap-3 items-center">
                     {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-10 h-10 object-cover rounded-full border border-white/[0.08]"
-                      />
+                      <div className="w-10 h-10 rounded-full overflow-hidden border border-white/[0.08] shrink-0">
+                        <MediaRenderer
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
                     ) : (
-                      <div className="w-10 h-10 bg-[#07070c] rounded-full border border-white/[0.08] flex items-center justify-center text-[10px] text-[#8a8aa0] font-bold">
+                      <div className="w-10 h-10 bg-[#07070c] rounded-full border border-white/[0.08] flex items-center justify-center text-[10px] text-[#8a8aa0] font-bold shrink-0">
                         {item.name.slice(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -383,6 +390,14 @@ export default function TestimonialsManager() {
                       />
                     </label>
                   </div>
+                  {form.image && (
+                    <div className="mt-2 flex items-center gap-3 p-2 bg-[#07070c] border border-white/[0.06] rounded-xl">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden border border-white/[0.08] shrink-0">
+                        <MediaRenderer src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                      <span className="text-xs text-[#8a8aa0]">Media preview</span>
+                    </div>
+                  )}
                 </div>
               </div>
 

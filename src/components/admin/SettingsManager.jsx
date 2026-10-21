@@ -235,6 +235,11 @@ export default function SettingsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      handleChange(section, field, localPreview);
+    } catch {}
+
     setUploadingState(true);
     const loadingToast = toast.loading("Uploading media file...");
     try {
@@ -1139,6 +1144,12 @@ export default function SettingsManager() {
                               onChange={async (e) => {
                                 const file = e.target.files[0];
                                 if (!file) return;
+                                try {
+                                  const localPreview = URL.createObjectURL(file);
+                                  const preUpdated = [...form.featuredCoverage];
+                                  preUpdated[index].image = localPreview;
+                                  setForm(prev => ({ ...prev, featuredCoverage: preUpdated }));
+                                } catch {}
                                 const loadingToast = toast.loading("Uploading media...");
                                 try {
                                   const res = await uploadMedia(file);
@@ -1160,6 +1171,11 @@ export default function SettingsManager() {
                             />
                           </label>
                         </div>
+                        {artist.image && (
+                          <div className="mt-2 w-14 h-14 rounded-xl overflow-hidden border border-white/[0.08] relative">
+                            <MediaRenderer src={artist.image} alt="Artist preview" className="w-full h-full object-cover" />
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

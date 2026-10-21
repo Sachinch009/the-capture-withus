@@ -58,7 +58,7 @@ export default function FaqSection({ faqs }) {
             key={idx} 
             question={faq.question} 
             answer={faq.answer} 
-            defaultOpen={idx === 0}
+            defaultOpen={false}
           />
         ))}
       </div>

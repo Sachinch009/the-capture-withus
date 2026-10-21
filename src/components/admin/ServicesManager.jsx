@@ -75,10 +75,15 @@ export default function ServicesManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, image: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
-      setForm((prev) => ({ ...prev, icon: data.url }));
+      setForm((prev) => ({ ...prev, image: data.url }));
       toast.success(`${data.isVideo ? "Video" : "Image"} uploaded successfully.`);
     } catch (err) {
       console.error("Upload error:", err);
@@ -282,22 +287,13 @@ export default function ServicesManager() {
                   </td>
                   <td className="p-6">
                     {item.image ? (
-                      isVideoUrl(item.image) ? (
-                        <video
-                          src={item.image}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className="w-16 h-10 object-cover rounded-lg border border-white/[0.08] pointer-events-none"
-                        />
-                      ) : (
-                        <img
+                      <div className="w-16 h-10 rounded-lg overflow-hidden border border-white/[0.08]">
+                        <MediaRenderer
                           src={item.image}
                           alt={item.title}
-                          className="w-16 h-10 object-cover rounded-lg border border-white/[0.08]"
+                          className="w-full h-full object-cover"
                         />
-                      )
+                      </div>
                     ) : (
                       <div className="w-16 h-10 bg-[#07070c] rounded-lg border border-white/[0.08] flex items-center justify-center text-[9px] text-[#8a8aa0]">
                         No Image
@@ -449,6 +445,11 @@ export default function ServicesManager() {
                     />
                   </label>
                 </div>
+                {form.image && (
+                  <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.06] bg-[#07070c] relative mt-2">
+                    <MediaRenderer src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-white/[0.04]">

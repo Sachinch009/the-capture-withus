@@ -76,22 +76,23 @@ app.use(express.json({ limit: "10kb" }));
 
 // Static uploads serving
 // Optimized static uploads serving with HTTP Range streaming & aggressive media caching
-app.use(
-  "/uploads",
-  express.static(path.join(__dirname, "uploads"), {
-    maxAge: "30d",
-    immutable: true,
-    acceptRanges: true,
-    setHeaders: (res, filePath) => {
-      res.setHeader("Accept-Ranges", "bytes");
-      if (/\.(mp4|webm|mov|mkv|m4v|avi)$/i.test(filePath)) {
-        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-      } else {
-        res.setHeader("Cache-Control", "public, max-age=86400");
-      }
-    },
-  })
-);
+const staticUploadsMiddleware = express.static(path.join(__dirname, "uploads"), {
+  maxAge: "30d",
+  immutable: true,
+  acceptRanges: true,
+  setHeaders: (res, filePath) => {
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    if (/\.(mp4|webm|mov|mkv|m4v|avi)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    } else {
+      res.setHeader("Cache-Control", "public, max-age=86400");
+    }
+  },
+});
+app.use("/uploads", staticUploadsMiddleware);
+app.use("/api/uploads", staticUploadsMiddleware);
 
 // MongoDB connection
 const dbUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/thecapture";

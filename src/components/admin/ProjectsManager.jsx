@@ -106,6 +106,11 @@ export default function ProjectsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, image: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
@@ -304,22 +309,11 @@ export default function ProjectsManager() {
             >
               <div>
                 <div className="h-44 w-full relative overflow-hidden bg-[#07070c]">
-                  {isVideoUrl(project.image) ? (
-                    <video
-                      src={project.image}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
-                    />
-                  ) : (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
+                  <MediaRenderer
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                  />
                   <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#07070c]/80 backdrop-blur-md text-[#e8a020] border border-white/10">
                       {project.badge || project.category}
@@ -591,19 +585,7 @@ export default function ProjectsManager() {
                   </div>
                   {form.image && (
                     <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.06] bg-[#07070c] relative">
-                      {isVideoUrl(form.image) ? (
-                        <video
-                          src={form.image}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          controls
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
-                      )}
+                      <MediaRenderer src={form.image} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>

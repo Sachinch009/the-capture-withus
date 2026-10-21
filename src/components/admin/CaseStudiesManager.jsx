@@ -110,6 +110,11 @@ export default function CaseStudiesManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, image: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
@@ -289,22 +294,11 @@ export default function CaseStudiesManager() {
             >
               <div>
                 <div className="h-52 w-full relative overflow-hidden bg-[#07070c]">
-                  {isVideoUrl(cs.image) ? (
-                    <video
-                      src={cs.image}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
-                    />
-                  ) : (
-                    <img
-                      src={cs.image}
-                      alt={cs.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
+                  <MediaRenderer
+                    src={cs.image}
+                    alt={cs.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                  />
                   <div className="absolute top-4 left-4 flex gap-2 flex-wrap">
                     {cs.client && (
                       <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#07070c]/80 backdrop-blur-md text-[#e8a020] border border-white/10 flex items-center gap-1.5">
@@ -566,19 +560,7 @@ export default function CaseStudiesManager() {
                   </div>
                   {form.image && (
                     <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.06] bg-[#07070c] relative">
-                      {isVideoUrl(form.image) ? (
-                        <video
-                          src={form.image}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          controls
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
-                      )}
+                      <MediaRenderer src={form.image} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>

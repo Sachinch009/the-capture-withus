@@ -95,6 +95,11 @@ export default function GalleryManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, image: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
@@ -296,22 +301,11 @@ export default function GalleryManager() {
             >
               {/* Image Preview Container */}
               <div className="relative aspect-[3/2] bg-[#07070c] overflow-hidden">
-                {isVideoUrl(item.image) ? (
-                  <video
-                    src={item.image}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
-                  />
-                ) : (
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                )}
+                <MediaRenderer
+                  src={item.image}
+                  alt={item.alt || item.category || "Gallery item"}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                />
                 
                 {/* Category Badge */}
                 <span className="absolute top-3 left-3 text-[9px] font-bold uppercase tracking-wider px-2 py-1 bg-[#07070c]/80 backdrop-blur-sm border border-white/[0.08] text-[#e8a020] rounded-md">
@@ -483,19 +477,7 @@ export default function GalleryManager() {
                   </div>
                   {form.image && (
                     <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.06] bg-[#07070c] relative">
-                      {isVideoUrl(form.image) ? (
-                        <video
-                          src={form.image}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          controls
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
-                      )}
+                      <MediaRenderer src={form.image} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>

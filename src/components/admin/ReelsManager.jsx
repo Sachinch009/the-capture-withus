@@ -80,6 +80,11 @@ export default function ReelsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
+    try {
+      const localPreview = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, thumbnail: localPreview }));
+    } catch {}
+
     setUploadingImage(true);
     try {
       const data = await uploadMedia(file);
@@ -268,22 +273,11 @@ export default function ReelsManager() {
             >
               <div className="space-y-4">
                 <div className="aspect-[9/16] w-full rounded-2xl overflow-hidden border border-white/[0.08] relative group bg-[#07070c]">
-                  {isVideoUrl(item.thumbnail) ? (
-                    <video
-                      src={item.thumbnail}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
-                    />
-                  ) : (
-                    <img
-                      src={item.thumbnail}
-                      alt="Reel Thumbnail"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
+                  <MediaRenderer
+                    src={item.thumbnail}
+                    alt="Reel Thumbnail"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                     <div className="w-12 h-12 rounded-full bg-[#e8a020] flex items-center justify-center text-[#07070c] shadow-lg">
                       <Instagram className="w-6 h-6" />
@@ -378,7 +372,7 @@ export default function ReelsManager() {
                 <div className="flex gap-4 items-center">
                   <div className="w-20 h-28 bg-[#07070c] border border-white/[0.08] rounded-xl overflow-hidden shrink-0 flex items-center justify-center">
                     {form.thumbnail ? (
-                      <img src={form.thumbnail} alt="Thumbnail preview" className="w-full h-full object-cover" />
+                      <MediaRenderer src={form.thumbnail} alt="Thumbnail preview" className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-[10px] text-[#8a8aa0]">No Image</span>
                     )}
