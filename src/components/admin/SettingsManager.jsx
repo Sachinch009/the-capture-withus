@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Save, Upload, Loader2, Trash2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { isVideoUrl, MediaRenderer, uploadMedia } from "../../utils/media";
 
 export default function SettingsManager() {
   const { user, refreshUser } = useAuth();
@@ -12,6 +13,7 @@ export default function SettingsManager() {
   const [uploadingHero1, setUploadingHero1] = useState(false);
   const [uploadingHero2, setUploadingHero2] = useState(false);
   const [uploadingHero3, setUploadingHero3] = useState(false);
+  const [uploadingHero4, setUploadingHero4] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
   const [adminsList, setAdminsList] = useState([]);
   const [newAdmin, setNewAdmin] = useState({ name: "", email: "", password: "" });
@@ -160,8 +162,18 @@ export default function SettingsManager() {
       heading: "",
       subHeading: "",
       image1: "",
+      card1Tag: "Events & Festivals",
+      card1Title: "State Festivals & Cultural Events",
+      card1Subtitle: "Braj Raj Utsav · Janmashtami · Deepotsav",
       image2: "",
+      card2Tag: "Wedding Films",
+      card2Title: "Wedding Films",
       image3: "",
+      card3Tag: "Web & App Development",
+      card3Title: "Custom Web & Apps",
+      image4: "",
+      card4Tag: "Digital Marketing",
+      card4Title: "Social Media & Digital Marketing",
       stat1Number: "",
       stat1Label: "",
       stat2Number: "",
@@ -171,6 +183,7 @@ export default function SettingsManager() {
     },
     footer: { copyright: "", tagline: "" },
     cta: { heading: "", description: "", buttonText: "" },
+    marquee: [],
     featuredCoverage: [],
     whyChooseUs: [],
   });
@@ -191,6 +204,7 @@ export default function SettingsManager() {
             hero: { ...form.hero, ...(data.hero || {}) },
             footer: { ...form.footer, ...(data.footer || {}) },
             cta: { ...form.cta, ...(data.cta || {}) },
+            marquee: data.marquee || [],
             featuredCoverage: data.featuredCoverage || [],
             whyChooseUs: data.whyChooseUs || [],
           });
@@ -217,36 +231,27 @@ export default function SettingsManager() {
     }));
   };
 
-  const handleImageUpload = async (e, section, field, setUploadingState) => {
+  const handleMediaUpload = async (e, section, field, setUploadingState) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
     setUploadingState(true);
+    const loadingToast = toast.loading("Uploading media file...");
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await res.json();
-      if (res.ok && result.success) {
-        handleChange(section, field, result.data.url);
-        toast.success("Image uploaded successfully.");
+      const res = await uploadMedia(file);
+      const mediaUrl = res?.url || res?.data?.url;
+      if (mediaUrl) {
+        handleChange(section, field, mediaUrl);
+        toast.success(`${res.isVideo ? "Video" : "Media"} uploaded successfully.`, { id: loadingToast });
       } else {
-        toast.error(result.message || "Failed to upload image.");
+        toast.error("Failed to upload media. Please try again.", { id: loadingToast });
       }
     } catch (err) {
-      console.error("Image upload error:", err);
-      toast.error("Network error during file upload.");
+      console.error("Media upload error:", err);
+      toast.error(err.message || "Network error during media upload.", { id: loadingToast });
     } finally {
       setUploadingState(false);
+      e.target.value = "";
     }
   };
 
@@ -284,6 +289,7 @@ export default function SettingsManager() {
   const tabs = [
     { id: "general", label: "General & Branding" },
     { id: "hero-cta", label: "Hero & Call To Action" },
+    { id: "marquee", label: "Marquee Ticker" },
     { id: "featured", label: "Featured Coverage" },
     { id: "why-choose-us", label: "Why Choose Us" },
     { id: "contact-social", label: "Contact & Socials" },
@@ -386,15 +392,23 @@ export default function SettingsManager() {
                   ) : (
                     <Upload className="w-3.5 h-3.5" />
                   )}
-                  Upload Image
+                  Upload Media
                   <input
                     type="file"
                     className="hidden"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload(e, "business", "logo", setUploadingLogo)}
+                    accept="image/*,video/*"
+                    onChange={(e) => handleMediaUpload(e, "business", "logo", setUploadingLogo)}
                   />
                 </label>
               </div>
+              {form.business.logo && (
+                <div className="mt-2 p-2 bg-[#07070c] border border-white/[0.06] rounded-xl inline-flex items-center gap-3">
+                  <div className="h-10 px-3 bg-white/[0.02] rounded-lg flex items-center justify-center border border-white/[0.04]">
+                    <MediaRenderer src={form.business.logo} alt="Logo Preview" className="h-8 w-auto object-contain" />
+                  </div>
+                  <span className="text-[11px] text-[#8a8aa0]">Navbar & Footer Logo Preview</span>
+                </div>
+              )}
               {/* Upload helper text — display only, no validation enforced */}
               <div className="mt-3 p-3 bg-white/[0.02] border border-white/[0.04] rounded-xl space-y-1.5">
                 <p className="text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Supported Formats</p>
@@ -423,15 +437,23 @@ export default function SettingsManager() {
                   ) : (
                     <Upload className="w-3.5 h-3.5" />
                   )}
-                  Upload Icon
+                  Upload Media
                   <input
                     type="file"
                     className="hidden"
-                    accept="image/*"
-                    onChange={(e) => handleImageUpload(e, "business", "favicon", setUploadingFavicon)}
+                    accept="image/*,video/*"
+                    onChange={(e) => handleMediaUpload(e, "business", "favicon", setUploadingFavicon)}
                   />
                 </label>
               </div>
+              {form.business.favicon && (
+                <div className="mt-2 p-2 bg-[#07070c] border border-white/[0.06] rounded-xl inline-flex items-center gap-3">
+                  <div className="w-9 h-9 bg-white/[0.02] rounded-lg flex items-center justify-center border border-white/[0.04]">
+                    <MediaRenderer src={form.business.favicon} alt="Favicon Preview" className="w-6 h-6 object-contain" />
+                  </div>
+                  <span className="text-[11px] text-[#8a8aa0]">Browser Tab Icon Preview</span>
+                </div>
+              )}
               {/* Upload helper text — display only, no validation enforced */}
               <div className="mt-3 p-3 bg-white/[0.02] border border-white/[0.04] rounded-xl space-y-1.5">
                 <p className="text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Supported Formats</p>
@@ -474,94 +496,263 @@ export default function SettingsManager() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-white/[0.04] pt-6">
-              <div className="md:col-span-3">
-                <h2 className="text-base font-bold text-[#f0ede8] mb-1">Hero Collage Images</h2>
-                <p className="text-xs text-[#8a8aa0] mb-4">Upload custom images to replace the 3 images displayed below the navigation bar.</p>
+            <div className="space-y-6 border-t border-white/[0.04] pt-6">
+              <div>
+                <h2 className="text-base font-bold text-[#f0ede8] mb-1">Hero Showcase Cards (4 Domain Cards: Media &amp; Titles)</h2>
+                <p className="text-xs text-[#8a8aa0] mb-4">
+                  Manage all 4 cards displayed on the Home Page hero section. You can upload custom media (images or videos) and edit their badge tags, titles, and subtitles. All changes save directly to the database in real time.
+                </p>
               </div>
 
-              {/* Image 1 */}
-              <div>
-                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 1 (Wedding Day / Main)</label>
-                <div className="flex gap-4 items-center">
-                  <input
-                    type="text"
-                    value={form.hero.image1}
-                    onChange={(e) => handleChange("hero", "image1", e.target.value)}
-                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
-                    placeholder="https://..."
-                  />
-                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
-                    {uploadingHero1 ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5" />
-                    )}
-                    Upload
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={(e) => handleImageUpload(e, "hero", "image1", setUploadingHero1)}
-                    />
-                  </label>
-                </div>
-              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-              {/* Image 2 */}
-              <div>
-                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 2 (Pre-Wedding)</label>
-                <div className="flex gap-4 items-center">
-                  <input
-                    type="text"
-                    value={form.hero.image2}
-                    onChange={(e) => handleChange("hero", "image2", e.target.value)}
-                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
-                    placeholder="https://..."
-                  />
-                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
-                    {uploadingHero2 ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5" />
-                    )}
-                    Upload
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={(e) => handleImageUpload(e, "hero", "image2", setUploadingHero2)}
-                    />
-                  </label>
-                </div>
-              </div>
+                {/* Card 1: Events & Festivals */}
+                <div className="p-5 bg-[#07070c]/60 border border-white/[0.06] rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+                    <span className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Card 1: Events &amp; Festivals</span>
+                    <span className="text-[10px] text-[#8a8aa0] bg-white/[0.04] px-2.5 py-0.5 rounded-full">Large Primary Card</span>
+                  </div>
 
-              {/* Image 3 */}
-              <div>
-                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Image 3 (Events)</label>
-                <div className="flex gap-4 items-center">
-                  <input
-                    type="text"
-                    value={form.hero.image3}
-                    onChange={(e) => handleChange("hero", "image3", e.target.value)}
-                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
-                    placeholder="https://..."
-                  />
-                  <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
-                    {uploadingHero3 ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5" />
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1.5">Media 1 (Image or Video)</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={form.hero.image1}
+                        onChange={(e) => handleChange("hero", "image1", e.target.value)}
+                        className="flex-1 px-3.5 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="https://... or upload"
+                      />
+                      <label className="px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+                        {uploadingHero1 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        Upload
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*,video/*"
+                          onChange={(e) => handleMediaUpload(e, "hero", "image1", setUploadingHero1)}
+                        />
+                      </label>
+                    </div>
+                    {form.hero.image1 && (
+                      <div className="mt-2 h-24 rounded-xl overflow-hidden border border-white/[0.08] relative">
+                        <MediaRenderer src={form.hero.image1} alt="Card 1 Preview" className="w-full h-full object-cover" />
+                      </div>
                     )}
-                    Upload
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Badge Tag</label>
+                      <input
+                        type="text"
+                        value={form.hero.card1Tag || ""}
+                        onChange={(e) => handleChange("hero", "card1Tag", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Events & Festivals"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Card Title</label>
+                      <input
+                        type="text"
+                        value={form.hero.card1Title || ""}
+                        onChange={(e) => handleChange("hero", "card1Title", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="State Festivals & Cultural Events"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Subtitle / Highlights</label>
                     <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={(e) => handleImageUpload(e, "hero", "image3", setUploadingHero3)}
+                      type="text"
+                      value={form.hero.card1Subtitle || ""}
+                      onChange={(e) => handleChange("hero", "card1Subtitle", e.target.value)}
+                      className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                      placeholder="Braj Raj Utsav · Janmashtami · Deepotsav"
                     />
-                  </label>
+                  </div>
                 </div>
+
+                {/* Card 2: Wedding Films */}
+                <div className="p-5 bg-[#07070c]/60 border border-white/[0.06] rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+                    <span className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Card 2: Wedding Films</span>
+                    <span className="text-[10px] text-[#8a8aa0] bg-white/[0.04] px-2.5 py-0.5 rounded-full">Top Right Card</span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1.5">Media 2 (Image or Video)</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={form.hero.image2}
+                        onChange={(e) => handleChange("hero", "image2", e.target.value)}
+                        className="flex-1 px-3.5 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="https://... or upload"
+                      />
+                      <label className="px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+                        {uploadingHero2 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        Upload
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*,video/*"
+                          onChange={(e) => handleMediaUpload(e, "hero", "image2", setUploadingHero2)}
+                        />
+                      </label>
+                    </div>
+                    {form.hero.image2 && (
+                      <div className="mt-2 h-24 rounded-xl overflow-hidden border border-white/[0.08] relative">
+                        <MediaRenderer src={form.hero.image2} alt="Card 2 Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Badge Tag</label>
+                      <input
+                        type="text"
+                        value={form.hero.card2Tag || ""}
+                        onChange={(e) => handleChange("hero", "card2Tag", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Wedding Films"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Card Title</label>
+                      <input
+                        type="text"
+                        value={form.hero.card2Title || ""}
+                        onChange={(e) => handleChange("hero", "card2Title", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Wedding Films"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 3: Web & App Development */}
+                <div className="p-5 bg-[#07070c]/60 border border-white/[0.06] rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+                    <span className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Card 3: Web &amp; App Development</span>
+                    <span className="text-[10px] text-[#8a8aa0] bg-white/[0.04] px-2.5 py-0.5 rounded-full">Bottom Left Card</span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1.5">Media 3 (Image or Video)</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={form.hero.image3}
+                        onChange={(e) => handleChange("hero", "image3", e.target.value)}
+                        className="flex-1 px-3.5 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="https://... or upload"
+                      />
+                      <label className="px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+                        {uploadingHero3 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        Upload
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*,video/*"
+                          onChange={(e) => handleMediaUpload(e, "hero", "image3", setUploadingHero3)}
+                        />
+                      </label>
+                    </div>
+                    {form.hero.image3 && (
+                      <div className="mt-2 h-24 rounded-xl overflow-hidden border border-white/[0.08] relative">
+                        <MediaRenderer src={form.hero.image3} alt="Card 3 Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Badge Tag</label>
+                      <input
+                        type="text"
+                        value={form.hero.card3Tag || ""}
+                        onChange={(e) => handleChange("hero", "card3Tag", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Web & App Development"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Card Title</label>
+                      <input
+                        type="text"
+                        value={form.hero.card3Title || ""}
+                        onChange={(e) => handleChange("hero", "card3Title", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Custom Web & Apps"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 4: Digital Marketing */}
+                <div className="p-5 bg-[#07070c]/60 border border-white/[0.06] rounded-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.04] pb-3">
+                    <span className="text-xs font-bold text-[#e8a020] uppercase tracking-wider">Card 4: Digital Marketing</span>
+                    <span className="text-[10px] text-[#8a8aa0] bg-white/[0.04] px-2.5 py-0.5 rounded-full">Bottom Right Card</span>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1.5">Media 4 (Image or Video)</label>
+                    <div className="flex gap-3 items-center">
+                      <input
+                        type="text"
+                        value={form.hero.image4 || ""}
+                        onChange={(e) => handleChange("hero", "image4", e.target.value)}
+                        className="flex-1 px-3.5 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="https://... or upload"
+                      />
+                      <label className="px-3.5 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+                        {uploadingHero4 ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        Upload
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*,video/*"
+                          onChange={(e) => handleMediaUpload(e, "hero", "image4", setUploadingHero4)}
+                        />
+                      </label>
+                    </div>
+                    {form.hero.image4 && (
+                      <div className="mt-2 h-24 rounded-xl overflow-hidden border border-white/[0.08] relative">
+                        <MediaRenderer src={form.hero.image4} alt="Card 4 Preview" className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Badge Tag</label>
+                      <input
+                        type="text"
+                        value={form.hero.card4Tag || ""}
+                        onChange={(e) => handleChange("hero", "card4Tag", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Digital Marketing"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">Card Title</label>
+                      <input
+                        type="text"
+                        value={form.hero.card4Title || ""}
+                        onChange={(e) => handleChange("hero", "card4Title", e.target.value)}
+                        className="w-full px-3 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                        placeholder="Social Media & Digital Marketing"
+                      />
+                    </div>
+                  </div>
+                </div>
+
               </div>
             </div>
 
@@ -707,126 +898,269 @@ export default function SettingsManager() {
           </div>
         )}
 
+        
+        {/* Tab: Marquee Ticker */}
+        {activeTab === "marquee" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-base font-bold text-[#f0ede8] mb-1">Moving Text / Marquee Ticker</h2>
+              <p className="text-xs text-[#8a8aa0]">Configure the animated marquee phrases that scroll continuously below the hero banner.</p>
+            </div>
+
+            {(!form.marquee || form.marquee.length === 0) ? (
+              <div className="text-center py-8 bg-white/[0.01] border border-white/[0.04] rounded-2xl">
+                <p className="text-xs text-[#8a8aa0]">No ticker phrases configured. Showing default services marquee.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(prev => ({
+                      ...prev,
+                      marquee: [
+                        "Photography & Videography",
+                        "Event Management",
+                        "Social Media Management",
+                        "Digital Marketing",
+                        "Website & App Development",
+                        "Branding & Creative Design",
+                        "Search Engine Optimization",
+                        "Wedding & Event Films"
+                      ]
+                    }));
+                  }}
+                  className="mt-3 px-4 py-2 bg-[#e8a020]/10 border border-[#e8a020]/20 hover:bg-[#e8a020]/15 text-[#e8a020] rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Load Default Ticker Items
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {form.marquee.map((phrase, index) => (
+                  <div key={index} className="flex items-center gap-3 p-3 bg-[#07070c]/50 border border-white/[0.04] rounded-xl">
+                    <span className="text-[#e8a020] text-xs font-bold w-6 text-center">#{index + 1}</span>
+                    <input
+                      type="text"
+                      value={phrase}
+                      onChange={(e) => {
+                        const updated = [...form.marquee];
+                        updated[index] = e.target.value;
+                        setForm(prev => ({ ...prev, marquee: updated }));
+                      }}
+                      className="flex-1 px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                      placeholder="e.g. Photography & Videography"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = form.marquee.filter((_, i) => i !== index);
+                        setForm(prev => ({ ...prev, marquee: updated }));
+                      }}
+                      className="p-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl border border-red-500/20 transition-colors cursor-pointer"
+                      title="Remove phrase"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex justify-between items-center pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(prev => ({
+                    ...prev,
+                    marquee: [...(prev.marquee || []), ""]
+                  }));
+                }}
+                className="px-4 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold cursor-pointer transition-colors text-[#f0ede8]"
+              >
+                + Add Ticker Phrase
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Tab: Featured Coverage */}
         {activeTab === "featured" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-base font-bold text-[#f0ede8] mb-1">Featured Coverage Management</h2>
-              <p className="text-xs text-[#8a8aa0]">Add, edit, or delete artists and political figures showcased on the homepage.</p>
+              <h2 className="text-base font-bold text-[#f0ede8] mb-1">Notable Personalities & Event Coverage</h2>
+              <p className="text-xs text-[#8a8aa0]">Manage high-profile personalities, dignitaries, and artists featured on the homepage.</p>
             </div>
 
             <div className="space-y-4">
               {(!form.featuredCoverage || form.featuredCoverage.length === 0) ? (
                 <div className="text-center py-8 bg-white/[0.01] border border-white/[0.04] rounded-2xl">
-                  <p className="text-xs text-[#8a8aa0]">No featured artists/clients configured. Falling back to static defaults.</p>
+                  <p className="text-xs text-[#8a8aa0]">No personalities configured. Falling back to default list.</p>
                   <button
                     type="button"
                     onClick={() => {
                       setForm(prev => ({
                         ...prev,
                         featuredCoverage: [
-                          { name: "Yogi Adityanath ji", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&q=80" },
-                          { name: "Hema Malini", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop&q=80" },
-                          { name: "Kanhaiya Mittal", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=100&h=100&fit=crop&q=80" },
-                          { name: "Simar Kaur", image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=100&h=100&fit=crop&q=80" }
+                          { name: "Yogi Adityanath ji", badge: "Public Event", description: "Event photography and videography featuring Shri Yogi Adityanath.", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop&crop=faces&q=85", active: true },
+                          { name: "Hema Malini", badge: "Public Figure", description: "Event coverage featuring Smt. Hema Malini.", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&h=300&fit=crop&crop=faces&q=85", active: true },
+                          { name: "Kanhaiya Mittal", badge: "Live Performance", description: "Live performance photography and videography featuring Kanhaiya Mittal.", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop&q=85", active: true },
+                          { name: "Simar Kaur", badge: "Live Performance", description: "Live performance photography and videography featuring Simar Kaur.", image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=300&h=300&fit=crop&q=85", active: true },
+                          { name: "Shri Ram Nath Kovind", badge: "Former President of India", description: "Event coverage featuring Shri Ram Nath Kovind, former President of India.", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=faces&q=85", active: true }
                         ]
                       }));
                     }}
                     className="mt-3 px-4 py-2 bg-[#e8a020]/10 border border-[#e8a020]/20 hover:bg-[#e8a020]/15 text-[#e8a020] rounded-xl text-xs font-semibold cursor-pointer transition-colors"
                   >
-                    Load Default List
+                    Load Default Personalities List
                   </button>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {form.featuredCoverage.map((artist, index) => (
-                    <div key={index} className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl">
-                      <div className="w-12 h-12 rounded-full overflow-hidden border border-white/[0.08] shrink-0 bg-[#07070c]">
-                        {artist.image ? (
-                          <img src={artist.image} alt={artist.name || "Preview"} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[10px] text-[#8a8aa0]">N/A</div>
-                        )}
+                    <div key={index} className="p-5 bg-[#07070c]/50 border border-white/[0.04] rounded-2xl space-y-4">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/[0.04] pb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-full overflow-hidden border border-white/[0.08] shrink-0 bg-[#07070c]">
+                            {artist.image ? (
+                              <MediaRenderer src={artist.image} alt={artist.name || "Preview"} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[10px] text-[#8a8aa0]">N/A</div>
+                            )}
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-sm text-[#f0ede8]">{artist.name || "Unnamed Personality"}</h4>
+                            <span className="text-[10px] text-[#e8a020] uppercase font-semibold">{artist.badge || "No badge set"}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs text-[#8a8aa0]">
+                            <input
+                              type="checkbox"
+                              checked={artist.active !== false}
+                              onChange={(e) => {
+                                const updated = [...form.featuredCoverage];
+                                updated[index].active = e.target.checked;
+                                setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                              }}
+                              className="accent-[#e8a020] rounded w-4 h-4 cursor-pointer"
+                            />
+                            <span>Active</span>
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = form.featuredCoverage.filter((_, i) => i !== index);
+                              setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                            }}
+                            className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl border border-red-500/20 transition-colors cursor-pointer"
+                            title="Remove personality"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="flex-1 w-full space-y-1">
-                         <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Artist / Client Name</label>
-                         <input
-                           type="text"
-                           value={artist.name}
-                           onChange={(e) => {
-                             const updated = [...form.featuredCoverage];
-                             updated[index].name = e.target.value;
-                             setForm(prev => ({ ...prev, featuredCoverage: updated }));
-                           }}
-                           className="w-full px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
-                           placeholder="e.g. Yogi Adityanath ji"
-                         />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">
+                            Personality Name
+                          </label>
+                          <input
+                            type="text"
+                            value={artist.name}
+                            onChange={(e) => {
+                              const updated = [...form.featuredCoverage];
+                              updated[index].name = e.target.value;
+                              setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                            }}
+                            className="w-full px-4 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                            placeholder="e.g. Yogi Adityanath ji"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">
+                            Badge / Category Label
+                          </label>
+                          <input
+                            type="text"
+                            value={artist.badge || ""}
+                            onChange={(e) => {
+                              const updated = [...form.featuredCoverage];
+                              updated[index].badge = e.target.value;
+                              setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                            }}
+                            className="w-full px-4 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                            placeholder="e.g. Public Event / Live Performance"
+                          />
+                        </div>
                       </div>
 
-                      <div className="flex-1 w-full space-y-1">
-                         <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider">Image URL</label>
-                         <div className="flex gap-2">
-                           <input
-                             type="text"
-                             value={artist.image}
-                             onChange={(e) => {
-                               const updated = [...form.featuredCoverage];
-                               updated[index].image = e.target.value;
-                               setForm(prev => ({ ...prev, featuredCoverage: updated }));
-                             }}
-                             className="flex-1 px-4 py-2.5 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
-                             placeholder="https://..."
-                           />
-                           <label className="px-3 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-[10px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
-                             <Upload className="w-3 h-3" />
-                             Upload
-                             <input
-                               type="file"
-                               className="hidden"
-                               accept="image/*"
-                               onChange={async (e) => {
-                                 const file = e.target.files[0];
-                                 if (!file) return;
-                                 if (!file.type.startsWith("image/")) {
-                                   toast.error("Only image files are allowed.");
-                                   return;
-                                 }
-                                 const formData = new FormData();
-                                 formData.append("image", file);
-                                 const loadingToast = toast.loading("Uploading headshot...");
-                                 try {
-                                   const res = await fetch("/api/upload", { method: "POST", body: formData });
-                                   const result = await res.json();
-                                   if (res.ok && result.success) {
-                                     const updated = [...form.featuredCoverage];
-                                     updated[index].image = result.data.url;
-                                     setForm(prev => ({ ...prev, featuredCoverage: updated }));
-                                     toast.success("Uploaded successfully.", { id: loadingToast });
-                                   } else {
-                                     toast.error(result.message || "Failed.", { id: loadingToast });
-                                   }
-                                 } catch (err) {
-                                   console.error(err);
-                                   toast.error("Upload error.", { id: loadingToast });
-                                 }
-                               }}
-                             />
-                           </label>
-                         </div>
+                      <div>
+                        <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">
+                          Coverage Description
+                        </label>
+                        <input
+                          type="text"
+                          value={artist.description || ""}
+                          onChange={(e) => {
+                            const updated = [...form.featuredCoverage];
+                            updated[index].description = e.target.value;
+                            setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                          }}
+                          className="w-full px-4 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                          placeholder="e.g. Event photography and videography coverage of..."
+                        />
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = form.featuredCoverage.filter((_, i) => i !== index);
-                          setForm(prev => ({ ...prev, featuredCoverage: updated }));
-                        }}
-                        className="p-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl border border-red-500/20 transition-colors self-end sm:self-center cursor-pointer"
-                        title="Remove artist"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div>
+                        <label className="block text-[10px] font-semibold text-[#8a8aa0] uppercase tracking-wider mb-1">
+                          Media URL (Image or Video) or Upload
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={artist.image}
+                            onChange={(e) => {
+                              const updated = [...form.featuredCoverage];
+                              updated[index].image = e.target.value;
+                              setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                            }}
+                            className="flex-1 px-4 py-2 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-xs text-[#f0ede8] outline-none"
+                            placeholder="https://..."
+                          />
+                          <label className="px-3 py-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-[10px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap">
+                            <Upload className="w-3 h-3" />
+                            Upload Media
+                            <input
+                              type="file"
+                              className="hidden"
+                              accept="image/*,video/*"
+                              onChange={async (e) => {
+                                const file = e.target.files[0];
+                                if (!file) return;
+                                const loadingToast = toast.loading("Uploading media...");
+                                try {
+                                  const res = await uploadMedia(file);
+                                  if (res.success && res.url) {
+                                    const updated = [...form.featuredCoverage];
+                                    updated[index].image = res.url;
+                                    setForm(prev => ({ ...prev, featuredCoverage: updated }));
+                                    toast.success("Uploaded successfully.", { id: loadingToast });
+                                  } else {
+                                    toast.error(res.message || "Failed.", { id: loadingToast });
+                                  }
+                                } catch (err) {
+                                  console.error(err);
+                                  toast.error("Upload error.", { id: loadingToast });
+                                } finally {
+                                  e.target.value = "";
+                                }
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -838,12 +1172,15 @@ export default function SettingsManager() {
                   onClick={() => {
                     setForm(prev => ({
                       ...prev,
-                      featuredCoverage: [...(prev.featuredCoverage || []), { name: "", image: "" }]
+                      featuredCoverage: [
+                        ...(prev.featuredCoverage || []),
+                        { name: "", badge: "Public Event", description: "", image: "", active: true }
+                      ]
                     }));
                   }}
                   className="px-4 py-2.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold cursor-pointer transition-colors text-[#f0ede8]"
                 >
-                  + Add Artist / Client
+                  + Add Personality / Coverage
                 </button>
               </div>
             </div>

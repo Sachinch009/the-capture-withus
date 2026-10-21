@@ -1,16 +1,41 @@
 import express from "express";
-import { upload, getFileUrl } from "../utils/storage.js";
+import rateLimit from "express-rate-limit";
+import { upload, getFileUrl, isVideoFile, deleteFile } from "../utils/storage.js";
 import { verifyToken } from "../middleware/auth.js";
 import { logActivity } from "../utils/logger.js";
 import { exec } from "child_process";
+import path from "path";
 import util from "util";
+import { createRateLimitStore } from "../config/redisClient.js";
+import { getClientIp } from "../utils/clientIp.js";
 
 const execPromise = util.promisify(exec);
 
 const router = express.Router();
+// Upload abuse protection limiter — max 40 uploads/deletions per 15 minutes per IP (shared across instances)
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  keyGenerator: getClientIp,
+  store: createRateLimitStore("cwu:rl:upload:", 15 * 60 * 1000),
+  message: {
+    success: false,
+    message: "Upload rate limit reached. Please wait before uploading more files.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.use(uploadLimiter);
 
 async function cropImagePadding(filePath) {
   if (process.platform !== "win32") return;
+  
+  // Only crop raster images, never videos or SVGs
+  const ext = path.extname(filePath).toLowerCase();
+  if (![".jpg", ".jpeg", ".png", ".webp"].includes(ext)) {
+    return;
+  }
   
   const psScript = `
 Add-Type -AssemblyName System.Drawing
@@ -69,7 +94,6 @@ if (Test-Path $filePath) {
   `.trim();
 
   try {
-    // Keep it short and robust
     const escapedScript = psScript.replace(/"/g, '`"');
     await execPromise(`powershell -Command "${escapedScript}"`);
   } catch (err) {
@@ -77,8 +101,9 @@ if (Test-Path $filePath) {
   }
 }
 
+// Universal media upload route — accepts either images or videos via any field name
 router.post("/", verifyToken, (req, res) => {
-  upload.single("image")(req, res, async function (err) {
+  upload.any()(req, res, async function (err) {
     if (err) {
       return res.status(400).json({
         success: false,
@@ -86,33 +111,86 @@ router.post("/", verifyToken, (req, res) => {
       });
     }
 
-    if (!req.file) {
+    const file = req.files && req.files.length > 0 ? req.files[0] : null;
+
+    if (!file) {
       return res.status(400).json({
         success: false,
-        message: "No image file uploaded.",
+        message: "No media file uploaded. Please select an image or video.",
       });
     }
 
-    const filename = req.file.filename;
-    const filePath = req.file.path;
+    const filename = file.filename;
+    const filePath = file.path;
+    const isVideo = isVideoFile(filename, file.mimetype);
 
-    // Crop padding from uploaded logo/images
-    await cropImagePadding(filePath);
+    // Only auto-crop small transparent logos/icons, never large photographs or videos
+    if (!isVideo && file.size < 250 * 1024 && [".png", ".webp"].includes(path.extname(filename).toLowerCase())) {
+      await cropImagePadding(filePath);
+    }
 
     const url = getFileUrl(filename);
 
-    // Optional: log upload activity
-    await logActivity("Uploaded Image", "Storage", req.adminId, null, `Filename: ${filename}`);
+    // Log upload activity
+    await logActivity(
+      isVideo ? "Uploaded Video" : "Uploaded Image",
+      "Storage",
+      req.adminId,
+      null,
+      `Filename: ${filename} (${isVideo ? "video" : "image"})`
+    );
 
     return res.status(200).json({
       success: true,
-      message: "Image uploaded successfully.",
+      message: `${isVideo ? "Video" : "Image"} uploaded successfully.`,
       data: {
         filename,
         url,
+        isVideo,
+        mimetype: file.mimetype,
+        size: file.size,
       },
     });
   });
+});
+
+
+// Safe media deletion with reference checks across all collections
+router.post("/delete", verifyToken, async (req, res) => {
+  try {
+    const { url, filename } = req.body;
+    const target = filename || (url ? path.basename(url) : null);
+    if (!target) {
+      return res.status(400).json({
+        success: false,
+        message: "Filename or URL is required for media deletion.",
+      });
+    }
+
+    const unlinked = await deleteFile(target);
+
+    await logActivity(
+      "Deleted Media",
+      "Storage",
+      req.adminId,
+      null,
+      `Filename: ${target} (Unlinked: ${unlinked})`
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: unlinked
+        ? "Media file deleted safely from disk."
+        : "Media file was not deleted because it is still referenced by other items or did not exist.",
+      unlinked,
+    });
+  } catch (err) {
+    console.error("Media delete error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Server error deleting media.",
+    });
+  }
 });
 
 export default router;

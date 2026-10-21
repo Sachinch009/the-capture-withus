@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isVideoUrl, MediaRenderer, uploadMedia } from "../../utils/media";
 import { 
   Plus, 
   Edit, 
@@ -79,32 +80,17 @@ export default function ReelsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
     setUploadingImage(true);
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await res.json();
-      if (res.ok && result.success) {
-        setForm((prev) => ({ ...prev, thumbnail: result.data.url }));
-        toast.success("Thumbnail picture uploaded.");
-      } else {
-        toast.error(result.message || "Upload failed.");
-      }
+      const data = await uploadMedia(file);
+      setForm((prev) => ({ ...prev, thumbnail: data.url }));
+      toast.success(`${data.isVideo ? "Video" : "Image"} uploaded successfully.`);
     } catch (err) {
-      console.error(err);
-      toast.error("Upload network error.");
+      console.error("Upload error:", err);
+      toast.error(err.message || "Upload failed.");
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -282,11 +268,22 @@ export default function ReelsManager() {
             >
               <div className="space-y-4">
                 <div className="aspect-[9/16] w-full rounded-2xl overflow-hidden border border-white/[0.08] relative group bg-[#07070c]">
-                  <img
-                    src={item.thumbnail}
-                    alt="Reel Thumbnail"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  {isVideoUrl(item.thumbnail) ? (
+                    <video
+                      src={item.thumbnail}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                    />
+                  ) : (
+                    <img
+                      src={item.thumbnail}
+                      alt="Reel Thumbnail"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                     <div className="w-12 h-12 rounded-full bg-[#e8a020] flex items-center justify-center text-[#07070c] shadow-lg">
                       <Instagram className="w-6 h-6" />

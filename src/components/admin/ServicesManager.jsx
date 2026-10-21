@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isVideoUrl, MediaRenderer, uploadMedia } from "../../utils/media";
 import { 
   Plus, 
   Edit, 
@@ -74,32 +75,17 @@ export default function ServicesManager() {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
     setUploadingImage(true);
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await res.json();
-      if (res.ok && result.success) {
-        setForm((prev) => ({ ...prev, image: result.data.url }));
-        toast.success("Image uploaded successfully.");
-      } else {
-        toast.error(result.message || "Upload failed.");
-      }
+      const data = await uploadMedia(file);
+      setForm((prev) => ({ ...prev, icon: data.url }));
+      toast.success(`${data.isVideo ? "Video" : "Image"} uploaded successfully.`);
     } catch (err) {
-      console.error(err);
-      toast.error("Upload network error.");
+      console.error("Upload error:", err);
+      toast.error(err.message || "Upload failed.");
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -296,11 +282,22 @@ export default function ServicesManager() {
                   </td>
                   <td className="p-6">
                     {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-16 h-10 object-cover rounded-lg border border-white/[0.08]"
-                      />
+                      isVideoUrl(item.image) ? (
+                        <video
+                          src={item.image}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-16 h-10 object-cover rounded-lg border border-white/[0.08] pointer-events-none"
+                        />
+                      ) : (
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-16 h-10 object-cover rounded-lg border border-white/[0.08]"
+                        />
+                      )
                     ) : (
                       <div className="w-16 h-10 bg-[#07070c] rounded-lg border border-white/[0.08] flex items-center justify-center text-[9px] text-[#8a8aa0]">
                         No Image
@@ -428,7 +425,7 @@ export default function ServicesManager() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Service Cover Image</label>
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Service Cover Media (Image or Video)</label>
                 <div className="flex gap-4 items-center">
                   <input
                     type="text"
@@ -447,7 +444,7 @@ export default function ServicesManager() {
                     <input
                       type="file"
                       className="hidden"
-                      accept="image/*"
+                      accept="image/*,video/*"
                       onChange={handleImageUpload}
                     />
                   </label>

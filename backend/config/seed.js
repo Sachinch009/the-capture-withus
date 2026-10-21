@@ -59,19 +59,18 @@ async function seed() {
       await Setting.create({
         business: {
           name: "The Capture With Us",
-          tagline: "Capturing Stories. Creating Impact.",
-          about:
-            "A creative studio based in Mathura, specializing in cinematic wedding films, pre-wedding stories, event coverage, and performance-driven digital marketing.",
+          tagline: "Creative Services. Digital Solutions.",
+          about: "The Capture With Us is a creative and digital agency based in Mathura, Uttar Pradesh. We provide photography, videography, event management, social media management, digital marketing, website and app development, SEO, and branding services.",
           logo: "",
           favicon: "",
-          hours: "Mon–Sun: 9:00 AM – 8:00 PM",
+          hours: "Monday–Sunday: 9:00 AM–8:00 PM",
         },
         contact: {
-          phone: "+917579595048",
+          phone: "+91 7579595048",
           whatsapp: "917579595048",
           whatsappMessage: "Hi! I visited your website and I'm interested in your photography/videography services. Can we discuss?",
-          email: "hello@thecapturewithus.com",
-          address: "Mathura, Uttar Pradesh",
+          email: "capturewithus.work@gmail.com",
+          address: "Mathura, Uttar Pradesh, India",
           googleMaps: "",
         },
         social: {
@@ -88,9 +87,9 @@ async function seed() {
             "Premium photography, videography, and digital marketing studio based in Mathura, UP. Wedding shoots, pre-wedding sessions, event coverage, and brand campaigns.",
         },
         hero: {
-          heading: "We capture stories worth re-living.",
+          heading: "Creative Work. Thoughtfully Delivered.",
           subHeading:
-            "We craft cinematic wedding films, pre-wedding stories, and full event coverage — from birthdays to brand campaigns. Based in Mathura, delivering nationwide.",
+            "Based in Mathura, we provide photography, videography, event management, digital marketing, social media management, web development, app development, and SEO services for businesses, organisations, and individuals.",
           image1: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800&h=600&fit=crop&q=85",
           image2: "https://images.unsplash.com/photo-1529634597503-139d3726fed5?w=500&h=400&fit=crop&q=85",
           image3: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500&h=400&fit=crop&q=85",
@@ -102,15 +101,14 @@ async function seed() {
           stat3Label: "In The Field",
         },
         footer: {
-          copyright: "© {year} The Capture With Us. All rights reserved.",
+          copyright: "© 2026 The Capture With Us. All rights reserved.",
           tagline: "Capturing Stories. Creating Impact.",
         },
         cta: {
-          heading: "Ready to create something unforgettable?",
-          description:
-            "Whether it's your wedding, a brand campaign, or a celebration — let's make it cinematic.",
-          buttonText: "Get Started",
-        },
+        heading: "Have a Project in Mind?",
+        description: "Whether you need event coverage, creative content, digital marketing, or technology services, we’re ready to discuss your requirements.",
+        buttonText: "Discuss Your Project",
+      },
         whyChooseUs: [
           {
             iconEmoji: "⭐",
@@ -283,36 +281,66 @@ async function seed() {
     if (faqCount === 0) {
       const faqs = [
         {
-          question: "Do you only work in Mathura, or are shoots available in other locations?",
-          answer:
-            "While we are based in Mathura, our team travels across India to capture weddings, celebrations, corporate events, and brand projects. No matter where your event takes place, we can discuss a customized plan to bring our creative services to you.",
-          order: 0,
+                "question": "What services does The Capture With Us provide?",
+                "answer": "We offer photography, videography, event management, social media management, digital marketing, website development, mobile app development, SEO, and branding services.",
+                "order": 0
         },
         {
-          question: "What types of events and projects do you cover?",
-          answer:
-            "We provide photography and videography services for weddings, pre-wedding shoots, engagements, birthdays, anniversaries, corporate events, brand campaigns, and other special occasions. Every project is approached with a focus on storytelling and high-quality visual content.",
-          order: 1,
+                "question": "Do you work outside Mathura?",
+                "answer": "Yes. We are based in Mathura, Uttar Pradesh, and can take up projects in other locations across India, depending on the project requirements.",
+                "order": 1
         },
         {
-          question: "How can I book a shoot or consultation?",
-          answer:
-            "Booking with us is simple. You can request a callback through our website, connect with us on WhatsApp, or reach out via Instagram. Our team will discuss your requirements and guide you through the next steps.",
-          order: 2,
+                "question": "What types of events do you cover?",
+                "answer": "We cover weddings, pre-wedding shoots, cultural festivals, religious celebrations, concerts, public events, corporate events, private functions, and other special occasions.",
+                "order": 2
         },
         {
-          question: "When can I expect to receive my final photos and videos?",
-          answer:
-            "We carefully edit and curate every project to ensure the highest quality. A preview of selected highlights is shared first, followed by the complete collection of professionally edited photos and videos once the post-production process is finished.",
-          order: 3,
+                "question": "Do you provide event planning and management?",
+                "answer": "Yes. We can discuss event planning, coordination, and media coverage based on the type and scale of your event.",
+                "order": 3
         },
         {
-          question: "Do you offer digital marketing and social media management services?",
-          answer:
-            "Yes. Beyond photography and videography, we provide end-to-end digital marketing solutions, including social media management, content creation, branding, performance marketing, and online growth strategies to help businesses strengthen their digital presence.",
-          order: 4,
+                "question": "Can you manage our business's social media accounts?",
+                "answer": "Yes. Our services can include content planning, post and reel creation, account management, and digital campaign support, depending on your requirements.",
+                "order": 4
         },
-      ];
+        {
+                "question": "Do you develop websites and mobile applications?",
+                "answer": "Yes. We provide website and mobile app development services based on your business needs, scope, and project requirements.",
+                "order": 5
+        },
+        {
+                "question": "Do you offer SEO and paid advertising?",
+                "answer": "Yes. We offer search engine optimisation (SEO) and digital advertising services. The scope of work and campaign budget are discussed before the project begins.",
+                "order": 6
+        },
+        {
+                "question": "How can I request a quote?",
+                "answer": "Contact us through the enquiry form, phone, WhatsApp, or email. Share your requirements, location, and expected timeline so we can discuss the project and provide a suitable quote.",
+                "order": 7
+        },
+        {
+                "question": "How much do your services cost?",
+                "answer": "Pricing depends on the service, project duration, location, deliverables, and resources required. We provide a quote after understanding your requirements.",
+                "order": 8
+        },
+        {
+                "question": "How early should I book an event?",
+                "answer": "We recommend contacting us as early as possible, especially for weddings, festivals, and large events. Availability is confirmed after discussing your dates and requirements.",
+                "order": 9
+        },
+        {
+                "question": "When will I receive my photos and videos?",
+                "answer": "Delivery time depends on the project scope, duration, and editing requirements. We discuss the expected timeline before confirming the booking.",
+                "order": 10
+        },
+        {
+                "question": "How can I get updates about your latest work?",
+                "answer": "Follow us on our social media channels to see recent projects, event coverage, photography, videos, and other creative work.",
+                "order": 11
+        }
+];
       await Faq.insertMany(faqs);
       console.log(`✅ ${faqs.length} FAQs created.`);
     } else {

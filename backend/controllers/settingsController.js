@@ -78,6 +78,10 @@ export async function updateSettings(req, res) {
       }
     }
 
+    if (req.body.marquee) {
+      settings.marquee = req.body.marquee;
+    }
+
     if (req.body.featuredCoverage) {
       settings.featuredCoverage = req.body.featuredCoverage;
     }

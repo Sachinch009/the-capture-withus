@@ -1,14 +1,23 @@
+import "dotenv/config";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { login, logout, me, getAdmins, createAdmin, deleteAdmin, updateProfile } from "../controllers/authController.js";
 import { verifyToken } from "../middleware/auth.js";
+import { createRateLimitStore } from "../config/redisClient.js";
+import { getClientIp } from "../utils/clientIp.js";
 
 const router = express.Router();
 
-// Login rate limiter: max 5 requests per 15 minutes per IP in production (100 in dev/test)
+// Production login rate limit: maximum 3 attempts per IP per 15 minutes
+const maxLoginAttempts = process.env.LOGIN_RATE_LIMIT_MAX
+  ? parseInt(process.env.LOGIN_RATE_LIMIT_MAX, 10)
+  : (process.env.NODE_ENV === "production" ? 3 : 100);
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === "production" ? 5 : 100,
+  max: maxLoginAttempts,
+  keyGenerator: getClientIp,
+  store: createRateLimitStore("cwu:rl:login:", 15 * 60 * 1000),
   message: {
     success: false,
     message: "Too many login attempts. Please try again after 15 minutes.",

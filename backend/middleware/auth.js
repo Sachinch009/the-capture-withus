@@ -35,6 +35,12 @@ export async function verifyToken(req, res, next) {
     req.adminId = decoded.id;
     next();
   } catch (err) {
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+    });
     const message =
       err.name === "TokenExpiredError"
         ? "Session expired. Please log in again."

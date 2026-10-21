@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isVideoUrl, MediaRenderer, uploadMedia } from "../../utils/media";
 import { 
   Plus, 
   Edit, 
@@ -94,36 +95,17 @@ export default function GalleryManager() {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
     setUploadingImage(true);
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await res.json();
-      if (res.ok && result.success) {
-        setForm((prev) => ({ 
-          ...prev, 
-          image: result.data.url,
-          alt: prev.alt || file.name.split(".")[0] 
-        }));
-        toast.success("Image uploaded successfully.");
-      } else {
-        toast.error(result.message || "Upload failed.");
-      }
+      const data = await uploadMedia(file);
+      setForm((prev) => ({ ...prev, image: data.url }));
+      toast.success(`${data.isVideo ? "Video" : "Image"} uploaded successfully.`);
     } catch (err) {
-      console.error(err);
-      toast.error("Upload network error.");
+      console.error("Upload error:", err);
+      toast.error(err.message || "Upload failed.");
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -314,11 +296,22 @@ export default function GalleryManager() {
             >
               {/* Image Preview Container */}
               <div className="relative aspect-[3/2] bg-[#07070c] overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.alt}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
+                {isVideoUrl(item.image) ? (
+                  <video
+                    src={item.image}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none"
+                  />
+                ) : (
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
                 
                 {/* Category Badge */}
                 <span className="absolute top-3 left-3 text-[9px] font-bold uppercase tracking-wider px-2 py-1 bg-[#07070c]/80 backdrop-blur-sm border border-white/[0.08] text-[#e8a020] rounded-md">
@@ -462,16 +455,17 @@ export default function GalleryManager() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Photo File</label>
-                <div className="flex gap-4 items-center">
-                  <input
-                    type="text"
-                    required
-                    value={form.image}
-                    onChange={(e) => setForm({ ...form, image: e.target.value })}
-                    className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
-                    placeholder="Image URL or upload"
-                  />
+                <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Media File (Photo or Video)</label>
+                <div className="space-y-3">
+                  <div className="flex gap-4 items-center">
+                    <input
+                      type="text"
+                      required
+                      value={form.image}
+                      onChange={(e) => setForm({ ...form, image: e.target.value })}
+                      className="flex-1 px-4 py-3 bg-[#07070c] border border-white/[0.08] focus:border-[#e8a020]/50 rounded-xl text-sm text-[#f0ede8] outline-none"
+                      placeholder="Image or Video URL or upload"
+                    />
                   <label className="px-4 py-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors">
                     {uploadingImage ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -482,10 +476,28 @@ export default function GalleryManager() {
                     <input
                       type="file"
                       className="hidden"
-                      accept="image/*"
+                      accept="image/*,video/*"
                       onChange={handleImageUpload}
                     />
                   </label>
+                  </div>
+                  {form.image && (
+                    <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.06] bg-[#07070c] relative">
+                      {isVideoUrl(form.image) ? (
+                        <video
+                          src={form.image}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          controls
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <img src={form.image} alt="Preview" className="w-full h-full object-cover" />
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

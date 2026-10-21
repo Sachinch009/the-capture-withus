@@ -1,37 +1,24 @@
-import { Instagram } from "lucide-react";
+import { Instagram, ArrowUpRight } from "lucide-react";
 
 export default function InstagramFollowCta({ settings }) {
   const instagramUrl = settings?.social?.instagram || "https://www.instagram.com/the_capture_withus";
-  
-  // Extract Instagram handle from the URL
-  let handle = "the_capture_withus";
-  try {
-    const match = instagramUrl.match(/instagram\.com\/([a-zA-Z0-9_\.]+)/);
-    if (match && match[1]) {
-      handle = match[1];
-    }
-  } catch (e) {
-    console.error("Failed to parse Instagram handle:", e);
-  }
-
-  // If the admin completely clears the Instagram URL, hide this CTA section
-  if (!settings?.social?.instagram) {
-    return null;
-  }
 
   return (
-    <section className="py-8 bg-[#07070c]">
-      <div className="max-w-2xl mx-auto px-6 text-center">
+    <section className="py-6 sm:py-8 bg-[#07070a]">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 flex justify-center">
         <a
           href={instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex flex-col items-center gap-3 text-sm text-[#8a8aa0] hover:text-[#e8a020] transition-colors group"
+          className="group inline-flex items-center justify-center gap-3 sm:gap-4 py-2 px-1 text-center transition-all duration-300 cursor-pointer"
         >
-          <Instagram className="w-6 h-6 text-[#e8a020] group-hover:scale-110 transition-transform" />
-          <span className="leading-relaxed">
-            Follow @{handle} on Instagram to explore our latest projects, event highlights, and creative work from across weddings, celebrations, and brand campaigns.
+          <Instagram className="w-5 h-5 text-[#e8a020] shrink-0 group-hover:scale-110 transition-transform duration-300" />
+          
+          <span className="text-xs sm:text-sm text-[#9a9ab0] group-hover:text-[#f0ede8] transition-colors leading-relaxed font-normal underline decoration-[#e8a020]/40 group-hover:decoration-[#e8a020] underline-offset-4">
+            Follow us on Instagram for more videos, event highlights, and recent work from The Capture With Us.
           </span>
+
+          <ArrowUpRight className="w-4 h-4 text-[#e8a020] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
         </a>
       </div>
     </section>

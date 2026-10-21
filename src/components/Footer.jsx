@@ -1,68 +1,110 @@
+import { isVideoUrl } from "../utils/media";
+import { useState, useRef } from "react";
 import { Camera, Phone, Mail, MapPin, Instagram, MessageCircle, Facebook, Youtube, Linkedin, Globe } from "lucide-react";
 
 export default function Footer({ setCurrentPage, settings }) {
-  const businessName = settings?.business?.name || "The Capture";
-  const aboutText = settings?.business?.about || "A creative studio based in Mathura, specializing in cinematic wedding films, pre-wedding stories, event coverage, and performance-driven digital marketing.";
-  const phone = settings?.contact?.phone || "+917579595048";
+  const [logoError, setLogoError] = useState(false);
+  const cameraFallbackRef = useRef(null);
+  const businessName = settings?.business?.name || "The Capture With Us";
+  const aboutText = settings?.business?.about || "The Capture With Us is a creative and digital agency based in Mathura, Uttar Pradesh. We provide photography, videography, event management, social media management, digital marketing, website and app development, SEO, and branding services.";
+  const phone = settings?.contact?.phone || "+91 7579595048";
   const whatsapp = settings?.contact?.whatsapp || "917579595048";
-  const email = settings?.contact?.email || "hello@thecapturewithus.com";
-  const address = settings?.contact?.address || "Mathura, Uttar Pradesh";
-  const hours = settings?.business?.hours || "Mon–Sun: 9:00 AM – 8:00 PM";
-  const copyright = settings?.footer?.copyright || "© {year} The Capture With Us. All rights reserved.";
-  const tagline = settings?.footer?.tagline || "Capturing Stories. Creating Impact.";
+  const email = settings?.contact?.email || "capturewithus.work@gmail.com";
+  const address = settings?.contact?.address || "Mathura, Uttar Pradesh, India";
+  const hours = settings?.business?.hours || "Monday–Sunday: 9:00 AM–8:00 PM";
+  const copyright = settings?.footer?.copyright || "© 2026 The Capture With Us. All rights reserved.";
+  const tagline = settings?.footer?.tagline || "Creative Services. Digital Solutions.";
   const logo = settings?.business?.logo;
 
-  const resolvedCopyright = copyright.replace("{year}", new Date().getFullYear());
-  const whatsappMessage = "Hi! I visited your website and I'm interested in your photography/videography services. Can we discuss?";
+  const resolvedCopyright = copyright.includes("{year}")
+    ? copyright.replace("{year}", new Date().getFullYear())
+    : copyright;
+  const whatsappMessage = "Hi! I visited your website and I'm interested in discussing an agency project / service. Can we connect?";
+
+  const scrollTo = (id) => {
+    setCurrentPage("home");
+    setTimeout(() => {
+      let el = document.getElementById(id);
+      if (!el && id === "why-choose-us") {
+        const headings = Array.from(document.querySelectorAll("h2, span"));
+        const match = headings.find(h => h.textContent.includes("CWU ADVANTAGE") || h.textContent.includes("Why Work With"));
+        if (match) el = match.closest("section");
+      }
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }, 150);
+  };
 
   return (
-    <footer className="bg-[#040408] border-t border-[rgba(232,160,32,0.06)]">
+    <footer className="bg-[#040408] border-t border-white/[0.03]">
       {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-6 pt-16 pb-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-6 pt-10 pb-7 sm:pt-12 sm:pb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 lg:gap-6">
 
           {/* Column 1 — Brand */}
           <div className="flex flex-col items-center sm:items-start text-center sm:text-left gap-5 lg:col-span-1">
             <div className="flex items-center gap-2.5">
-              {logo ? (
-                <img
-                  src={`${logo}?v=2`}
-                  alt={businessName}
-                  className="h-10 sm:h-11 md:h-12 w-auto object-contain shrink-0"
-                />
+              {logo && !logoError ? (
+                isVideoUrl(logo) ? (
+                  <video
+                    src={logo}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="h-8.5 sm:h-10 md:h-11 w-auto max-w-[150px] sm:max-w-[180px] object-contain shrink-0"
+                  />
+                ) : (
+                  <img
+                    src={`${logo}?v=3`}
+                    alt={businessName}
+                    onError={() => setLogoError(true)}
+                    className="h-8.5 sm:h-10 md:h-11 w-auto max-w-[150px] sm:max-w-[180px] object-contain shrink-0"
+                  />
+                )
               ) : (
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#e8a020] to-[#b37010] flex items-center justify-center shadow-[0_0_16px_rgba(232,160,32,0.2)] shrink-0 overflow-hidden">
-                  <Camera className="w-4.5 h-4.5 text-[#07070c]" strokeWidth={2.5} />
-                </div>
+                <img
+                  src="/logo.png"
+                  alt={businessName}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    if (cameraFallbackRef.current) cameraFallbackRef.current.style.display = "flex";
+                  }}
+                  className="h-8.5 sm:h-10 md:h-11 w-auto max-w-[150px] sm:max-w-[180px] object-contain shrink-0"
+                />
               )}
+              <div ref={cameraFallbackRef} style={{ display: "none" }} className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#e8a020] to-[#b37010] items-center justify-center shadow-[0_0_16px_rgba(232,160,32,0.2)] shrink-0 overflow-hidden">
+                <Camera className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#07070c]" strokeWidth={2.5} />
+              </div>
               <div>
-                <span className="font-['Barlow_Condensed'] font-bold text-lg tracking-wider text-[#f0ede8] uppercase block leading-none">
+                <span className="font-['Outfit'] font-bold text-base sm:text-lg tracking-tight text-[#f0ede8] uppercase block leading-none">
                   {businessName}
                 </span>
               </div>
             </div>
-            <p className="text-[13px] text-[#8a8aa0] leading-[1.8] max-w-[280px]">
+            <p className="text-[13px] text-[#8a8aa0] leading-[1.8] max-w-[320px] sm:max-w-[340px]">
               {aboutText}
             </p>
 
-            {/* Social Icons — render dynamically only if URLs are non-empty */}
+            {/* Social Icons */}
             <div className="flex items-center gap-3 mt-1">
               {settings?.social?.instagram && (
                 <a
                   href={settings.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/20 hover:text-[#e8a020] transition-all duration-300"
+                  aria-label="Instagram"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/30 hover:text-[#e8a020] transition-all duration-300"
                 >
                   <Instagram className="w-4.5 h-4.5" />
                 </a>
               )}
               {whatsapp && (
                 <a
-                  href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}`}
+                  href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#25d366]/10 hover:border-[#25d366]/20 hover:text-[#25d366] transition-all duration-300"
+                  aria-label="WhatsApp"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#25d366]/10 hover:border-[#25d366]/30 hover:text-[#25d366] transition-all duration-300"
                 >
                   <MessageCircle className="w-4.5 h-4.5" />
                 </a>
@@ -72,7 +114,8 @@ export default function Footer({ setCurrentPage, settings }) {
                   href={settings.social.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/20 hover:text-[#e8a020] transition-all duration-300"
+                  aria-label="Facebook"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/30 hover:text-[#e8a020] transition-all duration-300"
                 >
                   <Facebook className="w-4.5 h-4.5" />
                 </a>
@@ -82,7 +125,8 @@ export default function Footer({ setCurrentPage, settings }) {
                   href={settings.social.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/20 hover:text-[#e8a020] transition-all duration-300"
+                  aria-label="YouTube"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/30 hover:text-[#e8a020] transition-all duration-300"
                 >
                   <Youtube className="w-4.5 h-4.5" />
                 </a>
@@ -92,7 +136,8 @@ export default function Footer({ setCurrentPage, settings }) {
                   href={settings.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/20 hover:text-[#e8a020] transition-all duration-300"
+                  aria-label="LinkedIn"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/30 hover:text-[#e8a020] transition-all duration-300"
                 >
                   <Linkedin className="w-4.5 h-4.5" />
                 </a>
@@ -102,7 +147,8 @@ export default function Footer({ setCurrentPage, settings }) {
                   href={settings.social.x}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-xl bg-[#111119] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/20 hover:text-[#e8a020] transition-all duration-300"
+                  aria-label="Website or X"
+                  className="w-10 h-10 rounded-xl bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#8a8aa0] hover:bg-[#e8a020]/10 hover:border-[#e8a020]/30 hover:text-[#e8a020] transition-all duration-300"
                 >
                   <Globe className="w-4.5 h-4.5" />
                 </a>
@@ -115,11 +161,12 @@ export default function Footer({ setCurrentPage, settings }) {
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8a020]">Quick Links</h4>
             <nav className="flex flex-col gap-3">
               {[
-                { label: "Home", action: () => setCurrentPage("home") },
-                { label: "Services", action: () => { setCurrentPage("home"); setTimeout(() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" }), 100); } },
-                { label: "Portfolio", action: () => { setCurrentPage("home"); setTimeout(() => document.getElementById("services")?.scrollIntoView({ behavior: "smooth", block: "end" }), 100); } },
-                { label: "About & Contact", action: () => setCurrentPage("callback") },
-                { label: "Request a Callback", action: () => setCurrentPage("callback") },
+                { label: "Major Projects", action: () => scrollTo("projects") },
+                { label: "Our Services", action: () => scrollTo("services") },
+                { label: "Case Studies", action: () => scrollTo("case-studies") },
+                { label: "Portfolio", action: () => scrollTo("portfolio") },
+                { label: "Why Choose Us", action: () => scrollTo("why-choose-us") },
+                { label: "Contact Us", action: () => setCurrentPage("callback") },
               ].map((link) => (
                 <button
                   key={link.label}
@@ -132,32 +179,37 @@ export default function Footer({ setCurrentPage, settings }) {
             </nav>
           </div>
 
-          {/* Column 3 — Business Hours */}
+          {/* Column 3 — Business Information */}
           <div className="flex flex-col gap-5">
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8a020]">Business Hours</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8a020]">Business Information</h4>
             <div className="flex flex-col gap-3 text-[13px] text-[#8a8aa0] leading-[1.6]">
-              <p>{hours}</p>
-              <p className="mt-2 text-xs text-[#8a8aa0]">Available Pan India for custom photography, videography, and promotional marketing shoots.</p>
+              <div>
+                <span className="text-[11px] text-[#8a8aa0] uppercase tracking-wider block mb-1">Business Hours</span>
+                <p className="font-semibold text-[#f0ede8]">{hours}</p>
+              </div>
+              <p className="text-xs text-[#8a8aa0] leading-relaxed pt-1">
+                Based in Mathura, Uttar Pradesh, we take on projects across India, subject to availability and project requirements.
+              </p>
             </div>
           </div>
 
-          {/* Column 4 — Contact */}
+          {/* Column 4 — Get in Touch */}
           <div className="flex flex-col gap-5">
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8a020]">Get in Touch</h4>
             <div className="flex flex-col gap-4">
-              <a href={`tel:${phone}`} className="flex items-start gap-3 group">
-                <div className="w-9 h-9 rounded-lg bg-[#111119] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5 group-hover:bg-[#e8a020]/10 transition-colors">
+              <a href={`tel:${phone.replace(/\s+/g, '')}`} className="flex items-start gap-3 group">
+                <div className="w-9 h-9 rounded-lg bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5 group-hover:bg-[#e8a020]/10 transition-colors">
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
                   <span className="text-[11px] text-[#8a8aa0] uppercase tracking-wider block">Phone</span>
                   <span className="text-sm text-[#f0ede8] group-hover:text-[#e8a020] transition-colors">
-                    {phone.startsWith("+91") ? "+91 " + phone.slice(3) : phone}
+                    {phone}
                   </span>
                 </div>
               </a>
               <a href={`mailto:${email}`} className="flex items-start gap-3 group">
-                <div className="w-9 h-9 rounded-lg bg-[#111119] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5 group-hover:bg-[#e8a020]/10 transition-colors">
+                <div className="w-9 h-9 rounded-lg bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5 group-hover:bg-[#e8a020]/10 transition-colors">
                   <Mail className="w-4 h-4" />
                 </div>
                 <div>
@@ -166,13 +218,12 @@ export default function Footer({ setCurrentPage, settings }) {
                 </div>
               </a>
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#111119] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-lg bg-[#0e0e18] border border-white/5 flex items-center justify-center text-[#e8a020] shrink-0 mt-0.5">
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[11px] text-[#8a8aa0] uppercase tracking-wider block">Based in</span>
+                  <span className="text-[11px] text-[#8a8aa0] uppercase tracking-wider block">Location</span>
                   <span className="text-sm text-[#f0ede8]">{address}</span>
-                  <span className="text-[11px] text-[#8a8aa0] block mt-0.5">Available Pan India</span>
                 </div>
               </div>
             </div>
@@ -182,7 +233,7 @@ export default function Footer({ setCurrentPage, settings }) {
 
       {/* Bottom Bar */}
       <div className="border-t border-white/[0.04]">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[12px] text-[#5a5a6e]">
             {resolvedCopyright}
           </p>

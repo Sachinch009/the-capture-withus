@@ -209,6 +209,13 @@ export async function reorderReels(req, res) {
       });
     }
 
+    if (ids.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No reel items to reorder.",
+      });
+    }
+
     const bulkOps = ids.map((id, index) => ({
       updateOne: {
         filter: { _id: id },

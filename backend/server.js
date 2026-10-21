@@ -1,9 +1,11 @@
+import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -18,6 +20,10 @@ import callbacksRoutes from "./routes/callbacksRoutes.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import logsRoutes from "./routes/logsRoutes.js";
 import reelsRoutes from "./routes/reelsRoutes.js";
+import projectsRoutes from "./routes/projectsRoutes.js";
+import caseStudiesRoutes from "./routes/caseStudiesRoutes.js";
+import { createRateLimitStore } from "./config/redisClient.js";
+import { getClientIp } from "./utils/clientIp.js";
 
 dotenv.config();
 
@@ -31,7 +37,7 @@ const PORT = process.env.PORT || 5000;
 app.set("trust proxy", 1);
 
 // Security middleware
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
 // Cookie parsing for secure JWT authentication
 app.use(cookieParser());
@@ -47,14 +53,45 @@ app.use(cors({
 app.use(express.json({ limit: "10kb" }));
 
 // Static uploads serving
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Optimized static uploads serving with HTTP Range streaming & aggressive media caching
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"), {
+    maxAge: "30d",
+    immutable: true,
+    acceptRanges: true,
+    setHeaders: (res, filePath) => {
+      res.setHeader("Accept-Ranges", "bytes");
+      if (/\.(mp4|webm|mov|mkv|m4v|avi)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      } else {
+        res.setHeader("Cache-Control", "public, max-age=86400");
+      }
+    },
+  })
+);
 
 // MongoDB connection
 const dbUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/thecapture";
 mongoose
-  .connect(dbUri)
+  .connect(dbUri, { serverSelectionTimeoutMS: 5000 })
   .then(() => console.log("Connected to MongoDB successfully."))
   .catch((err) => console.error("MongoDB connection error:", err));
+
+// Global API abuse protection limiter — max 300 requests per 15 minutes per IP
+const globalApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  keyGenerator: getClientIp,
+  store: createRateLimitStore("cwu:rl:global:", 15 * 60 * 1000),
+  message: {
+    success: false,
+    message: "Too many requests from this IP. Please try again after 15 minutes.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use("/api", globalApiLimiter);
 
 // Register routers
 app.use("/api/auth", authRoutes);
@@ -67,6 +104,8 @@ app.use("/api/callback", callbacksRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api/logs", logsRoutes);
 app.use("/api/reels", reelsRoutes);
+app.use("/api/projects", projectsRoutes);
+app.use("/api/case-studies", caseStudiesRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {

@@ -1,4 +1,6 @@
 import Callback from "../models/Callback.js";
+import CallbackRateLimit from "../models/CallbackRateLimit.js";
+import { normalizeIndianPhone, normalizeEmail, getIdentityHash } from "../utils/identityNormalizer.js";
 import { logActivity } from "../utils/logger.js";
 import nodemailer from "nodemailer";
 
@@ -58,47 +60,129 @@ async function sendEmailNotification(callbackData) {
   }
 }
 
+// Helper to check and reserve a slot for a given identity factor hash
+async function reserveIdentitySlot(identityHash, now, windowMs, ttlExpiry) {
+  const windowStart = new Date(now.getTime() - windowMs);
+
+  // 1. Prune submissions older than 24h at the query level (exact 24-hour eligibility)
+  await CallbackRateLimit.updateOne(
+    { _id: identityHash },
+    { $pull: { submissions: { $lt: windowStart } } }
+  );
+
+  // 2. Check existing count
+  const record = await CallbackRateLimit.findById(identityHash);
+  if (record && record.submissions && record.submissions.length >= 5) {
+    const sorted = [...record.submissions].sort((a, b) => a.getTime() - b.getTime());
+    const oldest = sorted[0];
+    const resetTime = new Date(oldest.getTime() + windowMs);
+    const retryMinutes = Math.max(1, Math.ceil((resetTime.getTime() - now.getTime()) / (60 * 1000)));
+    const retryHours = Math.ceil(retryMinutes / 60);
+    const waitText = retryHours > 1 ? `${retryHours} hours` : `${retryMinutes} minutes`;
+    const retryAfterSec = Math.max(1, Math.ceil((resetTime.getTime() - now.getTime()) / 1000));
+    return { allowed: false, waitText, retryAfterSec };
+  }
+
+  // 3. Atomically reserve slot to guarantee concurrency safety (max 5)
+  let reserved = false;
+  if (!record) {
+    try {
+      await CallbackRateLimit.create({
+        _id: identityHash,
+        submissions: [now],
+        expiresAt: ttlExpiry,
+      });
+      reserved = true;
+    } catch (err) {
+      if (err.code !== 11000) throw err;
+      // Concurrent initial insert handled below
+    }
+  }
+
+  if (!reserved) {
+    const updated = await CallbackRateLimit.findOneAndUpdate(
+      {
+        _id: identityHash,
+        "submissions.4": { $exists: false },
+      },
+      {
+        $push: { submissions: now },
+        $set: { expiresAt: ttlExpiry },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      const recheck = await CallbackRateLimit.findById(identityHash);
+      const sorted = [...(recheck?.submissions || [now])].sort((a, b) => a.getTime() - b.getTime());
+      const oldest = sorted[0] || now;
+      const resetTime = new Date(oldest.getTime() + windowMs);
+      const retryMinutes = Math.max(1, Math.ceil((resetTime.getTime() - now.getTime()) / (60 * 1000)));
+      const retryHours = Math.ceil(retryMinutes / 60);
+      const waitText = retryHours > 1 ? `${retryHours} hours` : `${retryMinutes} minutes`;
+      const retryAfterSec = Math.max(1, Math.ceil((resetTime.getTime() - now.getTime()) / 1000));
+      return { allowed: false, waitText, retryAfterSec };
+    }
+  }
+
+  return { allowed: true };
+}
+
+async function rollbackIdentitySlot(identityHash, timestamp) {
+  if (!identityHash) return;
+  await CallbackRateLimit.updateOne(
+    { _id: identityHash },
+    { $pull: { submissions: timestamp } }
+  ).catch(() => {});
+}
+
 /**
  * Submit a Callback Request (Public)
  * POST /api/callback
+ * Enforces:
+ * 1. Field validation & sanitization
+ * 2. Identity normalization (Indian phone & email)
+ * 3. Rolling 24-hour individual limits: maximum 5 requests per phone AND per email
+ * 4. Atomic slot reservation to prevent race conditions
  */
 export async function createCallback(req, res) {
   try {
     const name = sanitize(req.body.name);
-    const phone = sanitize(req.body.phone);
-    const email = sanitize(req.body.email);
+    const rawPhone = sanitize(req.body.phone);
+    const rawEmail = sanitize(req.body.email);
     const eventType = sanitize(req.body.eventType);
     const location = sanitize(req.body.location);
     const message = sanitize(req.body.message);
     const preferredTime = sanitize(req.body.preferredTime);
     const { eventStartDate, eventEndDate } = req.body;
 
-    // Validate required fields
-    if (!name || !phone || !eventType || !eventStartDate || !eventEndDate || !location) {
+    // 1. Validate required fields
+    if (!name || !rawPhone || !eventType || !eventStartDate || !eventEndDate || !location) {
       return res.status(400).json({
         success: false,
         message: "Please fill in all required fields (Name, Phone, Service, Dates, and Location).",
       });
     }
 
-    // Validate phone format (Indian numbers)
-    const phoneClean = phone.replace(/[\s\-()]/g, "");
-    if (!/^(\+91)?[6-9]\d{9}$/.test(phoneClean)) {
+    // 2. Normalize and validate Indian phone number
+    const normalizedPhone = normalizeIndianPhone(rawPhone);
+    if (!normalizedPhone) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid Indian phone number.",
       });
     }
 
-    // Validate email if provided
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // 3. Normalize and validate email if provided
+    const normalizedEmail = normalizeEmail(rawEmail);
+    if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid email address.",
       });
     }
 
-    // Validate dates
+    // 4. Validate dates
     const start = new Date(eventStartDate);
     const end = new Date(eventEndDate);
 
@@ -116,29 +200,69 @@ export async function createCallback(req, res) {
       });
     }
 
-    // Create and save request
-    const callbackRequest = new Callback({
-      name,
-      phone: phoneClean,
-      email: email || undefined,
-      eventType,
-      eventStartDate: start,
-      eventEndDate: end,
-      location,
-      message,
-      preferredTime,
-    });
+    // 5. Rolling 24-Hour Individual Identity Rate Limit Check (Phone & Email independently limited)
+    const phoneHash = getIdentityHash("phone", normalizedPhone);
+    const emailHash = normalizedEmail ? getIdentityHash("email", normalizedEmail) : null;
+    const windowMs = 24 * 60 * 60 * 1000;
+    const now = new Date();
+    const ttlExpiry = new Date(now.getTime() + 26 * 60 * 60 * 1000); // 26h TTL buffer
 
-    await callbackRequest.save();
+    // 5a. Check and reserve slot for Phone
+    const phoneSlot = await reserveIdentitySlot(phoneHash, now, windowMs, ttlExpiry);
+    if (!phoneSlot.allowed) {
+      res.setHeader("Retry-After", phoneSlot.retryAfterSec);
+      return res.status(429).json({
+        success: false,
+        message: `Submission limit reached for this phone number (maximum 5 requests per 24 hours). Please try again in approximately ${phoneSlot.waitText}.`,
+        retryAfter: phoneSlot.retryAfterSec,
+      });
+    }
 
-    // Send email notification (non-blocking)
-    sendEmailNotification(callbackRequest);
+    // 5b. Check and reserve slot for Email (if provided)
+    if (emailHash) {
+      const emailSlot = await reserveIdentitySlot(emailHash, now, windowMs, ttlExpiry);
+      if (!emailSlot.allowed) {
+        // Rollback phone reservation
+        await rollbackIdentitySlot(phoneHash, now);
+        res.setHeader("Retry-After", emailSlot.retryAfterSec);
+        return res.status(429).json({
+          success: false,
+          message: `Submission limit reached for this email address (maximum 5 requests per 24 hours). Please try again in approximately ${emailSlot.waitText}.`,
+          retryAfter: emailSlot.retryAfterSec,
+        });
+      }
+    }
 
-    return res.status(201).json({
-      success: true,
-      message: "Thank you for contacting The Capture With Us. Your request has been received successfully, and our team will review your details and get in touch with you shortly.",
-      data: callbackRequest,
-    });
+    // 6. Persist validated callback request
+    try {
+      const callbackRequest = new Callback({
+        name,
+        phone: normalizedPhone,
+        email: normalizedEmail || undefined,
+        eventType,
+        eventStartDate: start,
+        eventEndDate: end,
+        location,
+        message,
+        preferredTime,
+      });
+
+      await callbackRequest.save();
+
+      // Send email notification (non-blocking)
+      sendEmailNotification(callbackRequest);
+
+      return res.status(201).json({
+        success: true,
+        message: "Thank you for contacting The Capture With Us. Your request has been received successfully, and our team will review your details and get in touch with you shortly.",
+        data: callbackRequest,
+      });
+    } catch (saveError) {
+      // Rollback reserved submission slots if save failed
+      await rollbackIdentitySlot(phoneHash, now);
+      if (emailHash) await rollbackIdentitySlot(emailHash, now);
+      throw saveError;
+    }
   } catch (error) {
     console.error("Error creating callback request:", error);
     return res.status(500).json({
@@ -337,6 +461,44 @@ export async function deleteCallback(req, res) {
     return res.status(500).json({
       success: false,
       message: "An error occurred while deleting callback request.",
+    });
+  }
+}
+
+/**
+ * Update callback notes and quoted amount
+ * PATCH /api/callback/:id/notes
+ */
+export async function updateCallbackNotes(req, res) {
+  try {
+    const { id } = req.params;
+    const { notes, quotedAmount, status } = req.body;
+
+    const callback = await Callback.findById(id);
+    if (!callback) {
+      return res.status(404).json({
+        success: false,
+        message: "Callback request not found.",
+      });
+    }
+
+    if (notes !== undefined) callback.notes = sanitize(notes);
+    if (quotedAmount !== undefined) callback.quotedAmount = sanitize(quotedAmount);
+    if (status !== undefined) callback.status = sanitize(status);
+
+    await callback.save();
+    await logActivity("Updated Callback Notes", "Callback", req.adminId, id, `Lead: ${callback.name}`);
+
+    return res.status(200).json({
+      success: true,
+      data: callback,
+      message: "Client interaction notes updated successfully.",
+    });
+  } catch (error) {
+    console.error("Update callback notes error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while updating notes.",
     });
   }
 }

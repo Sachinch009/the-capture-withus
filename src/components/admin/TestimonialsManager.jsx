@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isVideoUrl, MediaRenderer, uploadMedia } from "../../utils/media";
 import { 
   Plus, 
   Edit, 
@@ -83,32 +84,17 @@ export default function TestimonialsManager() {
     const file = e.target.files[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Only image files are allowed.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("image", file);
-
     setUploadingImage(true);
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await res.json();
-      if (res.ok && result.success) {
-        setForm((prev) => ({ ...prev, image: result.data.url }));
-        toast.success("Client picture uploaded.");
-      } else {
-        toast.error(result.message || "Upload failed.");
-      }
+      const data = await uploadMedia(file);
+      setForm((prev) => ({ ...prev, image: data.url }));
+      toast.success(`${data.isVideo ? "Video" : "Image"} uploaded successfully.`);
     } catch (err) {
-      console.error(err);
-      toast.error("Upload network error.");
+      console.error("Upload error:", err);
+      toast.error(err.message || "Upload failed.");
     } finally {
       setUploadingImage(false);
+      e.target.value = "";
     }
   };
 
@@ -373,7 +359,7 @@ export default function TestimonialsManager() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Client Photo (Optional)</label>
+                  <label className="block text-xs font-semibold text-[#8a8aa0] uppercase tracking-wider mb-2">Client Media (Photo or Video Feedback)</label>
                   <div className="flex gap-4 items-center">
                     <input
                       type="text"
@@ -392,7 +378,7 @@ export default function TestimonialsManager() {
                       <input
                         type="file"
                         className="hidden"
-                        accept="image/*"
+                        accept="image/*,video/*"
                         onChange={handleImageUpload}
                       />
                     </label>

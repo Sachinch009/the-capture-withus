@@ -14,18 +14,22 @@ import {
   Play,
   Menu,
   X,
+  FolderKanban,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Leads / Requests", href: "/admin/leads", icon: Inbox },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
+  { name: "Major Projects", href: "/admin/projects", icon: FolderKanban },
+  { name: "Case Studies", href: "/admin/case-studies", icon: FileText },
   { name: "Services", href: "/admin/services", icon: Briefcase },
   { name: "Gallery", href: "/admin/gallery", icon: Camera },
   { name: "Featured Reels", href: "/admin/reels", icon: Play },
   { name: "Testimonials", href: "/admin/testimonials", icon: MessageSquare },
   { name: "FAQs", href: "/admin/faqs", icon: HelpCircle },
+  { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminLayout() {
