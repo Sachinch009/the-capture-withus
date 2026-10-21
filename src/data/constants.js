@@ -18,7 +18,9 @@ import {
   Users 
 } from "lucide-react";
 
-export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+export const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "")
+  ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, "")}/api`
+  : "/api";
 export const WHATSAPP_NUMBER = "917579595048";
 export const WHATSAPP_MESSAGE = "Hi! I visited your website and I'm interested in discussing an agency project / service. Can we connect?";
 

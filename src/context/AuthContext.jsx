@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { apiFetch } from "../utils/api";
 
 const AuthContext = createContext(null);
 
@@ -9,7 +10,7 @@ export function AuthProvider({ children }) {
   // Check login status on load
   const checkAuth = async () => {
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await apiFetch("/api/auth/me");
       const result = await res.json();
       if (res.ok && result.success) {
         setUser(result.data);
@@ -30,13 +31,16 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       const result = await res.json();
       if (res.ok && result.success) {
+        if (result.token) {
+          localStorage.setItem("cwu_admin_token", result.token);
+        }
         setUser(result.data);
         return { success: true, user: result.data };
       } else {
@@ -50,7 +54,8 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
+      localStorage.removeItem("cwu_admin_token");
+      const res = await apiFetch("/api/auth/logout", { method: "POST" });
       if (res.ok) {
         setUser(null);
         return { success: true };

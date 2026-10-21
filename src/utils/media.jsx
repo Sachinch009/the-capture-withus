@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { Video, Image as ImageIcon } from "lucide-react";
+import { mediaUrl } from "./api.js";
 
 /**
  * Detect whether a URL, filename, or file represents a video.
@@ -67,6 +68,13 @@ export function MediaRenderer({
   const [hasError, setHasError] = useState(false);
   const videoRef = useRef(null);
 
+  const resolvedSrc = mediaUrl(src);
+  const resolvedFallback = mediaUrl(fallbackSrc);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -87,11 +95,20 @@ export function MediaRenderer({
     return () => {
       video.removeEventListener("timeupdate", handleTimeUpdate);
     };
-  }, [src, loop]);
+  }, [resolvedSrc, loop]);
 
-  if (!src) {
-    if (fallbackSrc) {
-      return <img src={fallbackSrc} alt={alt} className={className} loading="lazy" {...props} />;
+  if (!resolvedSrc || hasError) {
+    if (resolvedFallback) {
+      return (
+        <img
+          src={resolvedFallback}
+          alt={alt}
+          className={className}
+          loading="lazy"
+          onError={() => setHasError(true)}
+          {...props}
+        />
+      );
     }
     return (
       <div className={`${className} flex items-center justify-center bg-[#07070c] text-[#8a8aa0]`}>
@@ -100,17 +117,13 @@ export function MediaRenderer({
     );
   }
 
-  const isVid = isVideoUrl(src);
-
-  if (hasError && fallbackSrc) {
-    return <img src={fallbackSrc} alt={alt} className={className} loading="lazy" {...props} />;
-  }
+  const isVid = isVideoUrl(resolvedSrc);
 
   if (isVid) {
     return (
       <video
         ref={videoRef}
-        src={src}
+        src={resolvedSrc}
         autoPlay={autoPlay}
         loop={loop}
         muted={muted}
@@ -129,7 +142,7 @@ export function MediaRenderer({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading="lazy"
       onError={() => setHasError(true)}

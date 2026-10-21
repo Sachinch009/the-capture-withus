@@ -4,7 +4,9 @@ backend/node_modules/
 
 # Environment variables (NEVER commit these)
 .env
+.env*.local
 backend/.env
+backend/.env*.local
 
 # Uploads and Assets
 backend/uploads/

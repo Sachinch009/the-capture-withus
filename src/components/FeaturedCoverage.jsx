@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { FEATURED_ARTISTS } from "../data/constants";
+import { apiFetch, mediaUrl } from "../utils/api";
+
 export default function FeaturedCoverage() {
   const [artists, setArtists] = useState(FEATURED_ARTISTS);
 
   useEffect(() => {
     async function loadSettings() {
       try {
-        const res = await fetch("/api/settings");
+        const res = await apiFetch("/api/settings");
         const result = await res.json();
-        if (res.ok && result.success && result.data.featuredCoverage && result.data.featuredCoverage.length > 0) {
+        if (res.ok && result.success && result.data?.featuredCoverage && result.data.featuredCoverage.length > 0) {
           setArtists(result.data.featuredCoverage);
         }
       } catch (err) {
@@ -28,7 +30,7 @@ export default function FeaturedCoverage() {
             {artists.map((artist) => (
               <div key={artist.name} className="flex items-center gap-3 select-none pointer-events-none">
                 <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#e8a020]/20">
-                  <img src={artist.image} alt={artist.name} className="w-full h-full object-cover" loading="lazy" />
+                  <img src={mediaUrl(artist.image)} alt={artist.name} className="w-full h-full object-cover" loading="lazy" />
                 </div>
                 <span className="text-sm font-semibold text-[#f0ede8]">{artist.name}</span>
               </div>

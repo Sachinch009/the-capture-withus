@@ -37,12 +37,13 @@ export async function login(req, res) {
       expiresIn: "24h",
     });
 
-    // Set cookie
+    // Set cookie (sameSite: 'none' and secure: true in production for cross-domain cookie delivery)
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      path: "/",
     });
 
     // Convert admin doc (which excludes password via schema.methods.toJSON)
@@ -52,7 +53,8 @@ export async function login(req, res) {
       success: true,
       message: "Logged in successfully.",
       data: adminData,
-      });
+      token,
+    });
   } catch (error) {
     console.error("Login error:", error);
     return res.status(500).json({
@@ -71,7 +73,7 @@ export async function logout(req, res) {
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
 

@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Toaster } from "sonner";
 import { Loader2 } from "lucide-react";
+import { apiFetch } from "../utils/api";
 
 // Context
 import { AuthProvider } from "../context/AuthContext";
@@ -74,8 +75,8 @@ function PublicSite() {
     async function fetchSafe(url) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const res = await fetch(url, { signal: controller.signal });
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const res = await apiFetch(url, { signal: controller.signal });
         clearTimeout(timeoutId);
         if (!res.ok) return null;
         const json = await res.json();

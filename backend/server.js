@@ -42,13 +42,35 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 // Cookie parsing for secure JWT authentication
 app.use(cookieParser());
 
-// CORS — restrict to frontend origin in production
-const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:5173";
-app.use(cors({
-  origin: allowedOrigin,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  credentials: true,
-}));
+// CORS — support production Vercel frontend, custom domain, and local dev
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://localhost:5001",
+  "https://the-capture-withus.vercel.app",
+  ...(process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(",").map((url) => url.trim().replace(/\/+$/, ""))
+    : []),
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, "");
+      const isAllowed =
+        allowedOrigins.includes(cleanOrigin) ||
+        /^https:\/\/.*\.vercel\.app$/i.test(cleanOrigin);
+
+      if (isAllowed) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
 
 app.use(express.json({ limit: "10kb" }));
 
