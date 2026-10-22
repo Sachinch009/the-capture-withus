@@ -1,3 +1,8 @@
+import dns from "node:dns";
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
+
 import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";

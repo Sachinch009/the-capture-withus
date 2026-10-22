@@ -3,6 +3,12 @@ import CallbackRateLimit from "../models/CallbackRateLimit.js";
 import { normalizeIndianPhone, normalizeEmail, getIdentityHash } from "../utils/identityNormalizer.js";
 import { logActivity } from "../utils/logger.js";
 import nodemailer from "nodemailer";
+import dns from "node:dns";
+
+// Ensure DNS resolution prefers IPv4 to prevent ENETUNREACH on IPv6-disabled cloud containers (e.g. Render)
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 // Input sanitization helper — strips HTML tags and trims whitespace
 function sanitize(str) {
@@ -19,14 +25,17 @@ function createMailTransporter() {
 
   return nodemailer.createTransport({
     host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
+    port: 587,
+    secure: false, // port 587 uses STARTTLS
+    requireTLS: true,
     auth: {
       user: emailUser,
       pass: emailPass,
     },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
+    family: 4, // Explicitly enforce IPv4 socket
   });
 }
 
