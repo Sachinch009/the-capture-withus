@@ -16,18 +16,38 @@ function sanitize(str) {
   return str.replace(/<[^>]*>/g, "").trim();
 }
 
+// Helper to explicitly resolve IPv4 address for SMTP host to prevent Nodemailer
+// from dual-stack randomly selecting IPv6 addresses on IPv6-disabled cloud containers (e.g. Render Free)
+async function resolveIPv4Host(hostname) {
+  try {
+    const addresses = await dns.promises.resolve4(hostname);
+    if (Array.isArray(addresses) && addresses.length > 0) {
+      return addresses[0];
+    }
+  } catch (err) {
+    console.warn(`[SMTP DNS] IPv4 resolution for ${hostname} fallback to hostname:`, err.message);
+  }
+  return hostname;
+}
+
 // Email notification setup
-function createMailTransporter() {
+async function createMailTransporter() {
   const emailUser = process.env.EMAIL_USER ? process.env.EMAIL_USER.trim() : "";
   const emailPass = process.env.EMAIL_PASS ? process.env.EMAIL_PASS.replace(/\s+/g, "") : "";
 
   if (!emailUser || !emailPass) return null;
 
+  const targetHost = await resolveIPv4Host("smtp.gmail.com");
+
   return nodemailer.createTransport({
-    host: "smtp.gmail.com",
+    host: targetHost,
     port: 587,
     secure: false, // port 587 uses STARTTLS
     requireTLS: true,
+    servername: "smtp.gmail.com",
+    tls: {
+      servername: "smtp.gmail.com",
+    },
     auth: {
       user: emailUser,
       pass: emailPass,
@@ -55,7 +75,7 @@ async function sendEmailNotification(callbackData) {
     };
   }
 
-  const transporter = createMailTransporter();
+  const transporter = await createMailTransporter();
   if (!transporter) {
     return {
       sent: false,
