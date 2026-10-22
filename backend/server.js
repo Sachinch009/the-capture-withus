@@ -143,6 +143,11 @@ app.get("/api/health", (req, res) => {
     emailConfigured: Boolean(process.env.RESEND_API_KEY || (process.env.EMAIL_USER && process.env.EMAIL_PASS)),
     emailProvider: process.env.RESEND_API_KEY ? "resend-https" : (process.env.EMAIL_USER ? "smtp" : "none"),
     notifyConfigured: Boolean(process.env.NOTIFY_EMAIL || process.env.EMAIL_USER),
+    cloudinaryConfigured: Boolean(
+      process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET
+    ),
   });
 });
 

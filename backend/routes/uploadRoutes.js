@@ -1,10 +1,12 @@
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { upload, getFileUrl, isVideoFile, deleteFile } from "../utils/storage.js";
+import { isCloudinaryConfigured, uploadToCloudinary, deleteFromCloudinary, extractPublicId } from "../utils/cloudinary.js";
 import { verifyToken } from "../middleware/auth.js";
 import { logActivity } from "../utils/logger.js";
 import { exec } from "child_process";
 import path from "path";
+import fs from "fs";
 import util from "util";
 import { createRateLimitStore } from "../config/redisClient.js";
 import { getClientIp } from "../utils/clientIp.js";
@@ -129,7 +131,32 @@ router.post("/", verifyToken, (req, res) => {
       await cropImagePadding(filePath);
     }
 
-    const url = getFileUrl(filename);
+    let url = getFileUrl(filename);
+    let publicId = null;
+    let storage = "local";
+
+    // Route uploads through Cloudinary when configured
+    if (isCloudinaryConfigured()) {
+      try {
+        const cloudResult = await uploadToCloudinary(filePath, { isVideo, filename });
+        url = cloudResult.secure_url;
+        publicId = cloudResult.public_id;
+        storage = "cloudinary";
+
+        // Remove temporary local file from container disk
+        try {
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+        } catch (cleanupErr) {
+          console.warn("Failed to delete temp file after Cloudinary upload:", cleanupErr.message);
+        }
+      } catch (cloudErr) {
+        console.error("Cloudinary upload failed, falling back to local file:", cloudErr.message || cloudErr);
+        url = getFileUrl(filename);
+        storage = "local";
+      }
+    }
 
     // Log upload activity
     await logActivity(
@@ -137,7 +164,7 @@ router.post("/", verifyToken, (req, res) => {
       "Storage",
       req.adminId,
       null,
-      `Filename: ${filename} (${isVideo ? "video" : "image"})`
+      `Filename: ${filename} (${isVideo ? "video" : "image"}) via ${storage}`
     );
 
     return res.status(200).json({
@@ -146,6 +173,8 @@ router.post("/", verifyToken, (req, res) => {
       data: {
         filename,
         url,
+        publicId,
+        storage,
         isVideo,
         mimetype: file.mimetype,
         size: file.size,
@@ -154,33 +183,46 @@ router.post("/", verifyToken, (req, res) => {
   });
 });
 
-
 // Safe media deletion with reference checks across all collections
 router.post("/delete", verifyToken, async (req, res) => {
   try {
     const { url, filename } = req.body;
-    const target = filename || (url ? path.basename(url) : null);
-    if (!target) {
+    const targetUrl = url || (filename ? getFileUrl(filename) : null);
+    const targetFilename = filename || (url ? path.basename(url) : null);
+
+    if (!targetUrl && !targetFilename) {
       return res.status(400).json({
         success: false,
         message: "Filename or URL is required for media deletion.",
       });
     }
 
-    const unlinked = await deleteFile(target);
+    let unlinked = false;
+
+    // 1. If target is in Cloudinary, delete from Cloudinary
+    if (isCloudinaryConfigured() && targetUrl && targetUrl.includes("res.cloudinary.com")) {
+      const publicId = extractPublicId(targetUrl);
+      if (publicId) {
+        const isVideo = isVideoFile(targetUrl);
+        unlinked = await deleteFromCloudinary(publicId, isVideo);
+      }
+    } else if (targetFilename) {
+      // 2. Safe local storage deletion with reference checks
+      unlinked = await deleteFile(targetFilename);
+    }
 
     await logActivity(
       "Deleted Media",
       "Storage",
       req.adminId,
       null,
-      `Filename: ${target} (Unlinked: ${unlinked})`
+      `Target: ${targetUrl || targetFilename} (Deleted: ${unlinked})`
     );
 
     return res.status(200).json({
       success: true,
       message: unlinked
-        ? "Media file deleted safely from disk."
+        ? "Media file deleted safely."
         : "Media file was not deleted because it is still referenced by other items or did not exist.",
       unlinked,
     });
