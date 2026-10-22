@@ -85,12 +85,16 @@ export async function verifyCloudinaryConnection() {
       cloudName: cloudName || "from-url",
     };
   } catch (err) {
-    console.error("[Cloudinary Diagnostic] Ping failed:", err.message || err);
+    const errorMsg =
+      err?.error?.message ||
+      err?.message ||
+      (typeof err === "object" ? JSON.stringify(err) : String(err));
+    console.error("[Cloudinary Diagnostic] Ping failed:", errorMsg);
     return {
       configured: true,
       connected: false,
-      error: err.message || String(err),
-      http_code: err.http_code,
+      error: errorMsg,
+      http_code: err?.http_code || err?.error?.http_code,
       cloudNamePreview: cloudName ? `${cloudName.slice(0, 3)}***` : "none",
       apiKeyPreview: apiKey ? `${apiKey.slice(0, 4)}***` : "none",
     };
