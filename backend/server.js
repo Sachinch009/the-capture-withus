@@ -132,7 +132,12 @@ app.use("/api/case-studies", caseStudiesRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", uptime: process.uptime() });
+  res.json({
+    status: "ok",
+    uptime: process.uptime(),
+    emailConfigured: Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS),
+    notifyConfigured: Boolean(process.env.NOTIFY_EMAIL || process.env.EMAIL_USER),
+  });
 });
 
 // 404 Fallback for unmatched API routes

@@ -12,52 +12,119 @@ function sanitize(str) {
 
 // Email notification setup
 function createMailTransporter() {
-  const emailUser = process.env.EMAIL_USER;
-  const emailPass = process.env.EMAIL_PASS;
+  const emailUser = process.env.EMAIL_USER ? process.env.EMAIL_USER.trim() : "";
+  const emailPass = process.env.EMAIL_PASS ? process.env.EMAIL_PASS.replace(/\s+/g, "") : "";
 
   if (!emailUser || !emailPass) return null;
 
   return nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
     auth: {
       user: emailUser,
       pass: emailPass,
     },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
   });
 }
 
 async function sendEmailNotification(callbackData) {
+  const emailUser = process.env.EMAIL_USER ? process.env.EMAIL_USER.trim() : "";
+  const emailPass = process.env.EMAIL_PASS ? process.env.EMAIL_PASS.replace(/\s+/g, "") : "";
+  const recipient = (process.env.NOTIFY_EMAIL ? process.env.NOTIFY_EMAIL.trim() : "") || emailUser;
+
+  if (!emailUser || !emailPass) {
+    console.warn(
+      "[Email Notification] Skipped: EMAIL_USER or EMAIL_PASS environment variable is missing on this server. " +
+      "To receive callback notifications in Gmail, configure EMAIL_USER, EMAIL_PASS, and NOTIFY_EMAIL in your Render dashboard environment variables."
+    );
+    return {
+      sent: false,
+      reason: "Email credentials not configured in server environment.",
+    };
+  }
+
   const transporter = createMailTransporter();
-  if (!transporter) return;
+  if (!transporter) {
+    return {
+      sent: false,
+      reason: "Could not initialize mail transporter.",
+    };
+  }
+
+  const startDateFormatted = new Date(callbackData.eventStartDate).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const endDateFormatted = new Date(callbackData.eventEndDate).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
   const mailOptions = {
-    from: `"The Capture With Us" <${process.env.EMAIL_USER}>`,
-    to: process.env.NOTIFY_EMAIL || process.env.EMAIL_USER,
+    from: `"The Capture With Us" <${emailUser}>`,
+    to: recipient,
     subject: `New Callback Request — ${callbackData.name} (${callbackData.eventType})`,
     html: `
-      <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; background: #0d0d14; color: #f0ede8; padding: 32px; border-radius: 12px;">
-        <h2 style="color: #e8a020; margin-top: 0;">New Callback Request</h2>
-        <table style="width: 100%; border-collapse: collapse;">
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Name</td><td style="padding: 8px 0; font-weight: 600;">${callbackData.name}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Phone</td><td style="padding: 8px 0; font-weight: 600;">${callbackData.phone}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Email</td><td style="padding: 8px 0;">${callbackData.email || "—"}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Service</td><td style="padding: 8px 0; font-weight: 600; color: #e8a020;">${callbackData.eventType}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Event Date</td><td style="padding: 8px 0;">${new Date(callbackData.eventStartDate).toLocaleDateString("en-IN")} — ${new Date(callbackData.eventEndDate).toLocaleDateString("en-IN")}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Location</td><td style="padding: 8px 0;">${callbackData.location}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Preferred Time</td><td style="padding: 8px 0;">${callbackData.preferredTime || "—"}</td></tr>
-          <tr><td style="padding: 8px 0; color: #8a8aa0;">Notes</td><td style="padding: 8px 0;">${callbackData.message || "—"}</td></tr>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #0d0d14; color: #f0ede8; padding: 32px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);">
+        <div style="border-bottom: 1px solid rgba(232, 160, 32, 0.2); padding-bottom: 16px; margin-bottom: 24px;">
+          <h2 style="color: #e8a020; margin: 0; font-size: 22px;">New Callback Request</h2>
+          <p style="color: #8a8aa0; margin: 6px 0 0 0; font-size: 13px;">The Capture With Us — Client Lead</p>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <tr><td style="padding: 10px 0; color: #8a8aa0; width: 38%;">Name</td><td style="padding: 10px 0; font-weight: 600; color: #f0ede8;">${callbackData.name}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Phone</td><td style="padding: 10px 0; font-weight: 600; color: #e8a020;"><a href="tel:${callbackData.phone}" style="color: #e8a020; text-decoration: none;">${callbackData.phone}</a></td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Email</td><td style="padding: 10px 0; color: #f0ede8;">${callbackData.email || "—"}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Service</td><td style="padding: 10px 0; font-weight: 600; color: #f0ede8;">${callbackData.eventType}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Dates</td><td style="padding: 10px 0; color: #f0ede8;">${startDateFormatted} — ${endDateFormatted}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Location</td><td style="padding: 10px 0; color: #f0ede8;">${callbackData.location}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Preferred Time</td><td style="padding: 10px 0; color: #f0ede8;">${callbackData.preferredTime || "—"}</td></tr>
+          <tr><td style="padding: 10px 0; color: #8a8aa0;">Notes</td><td style="padding: 10px 0; color: #f0ede8;">${callbackData.message || "—"}</td></tr>
         </table>
-        <p style="margin-top: 24px; font-size: 12px; color: #8a8aa0;">Submitted at ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+        <div style="margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: #8a8aa0;">
+          Submitted at ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} (IST)
+        </div>
       </div>
     `,
   };
 
   try {
-    await transporter.sendMail(mailOptions);
-    console.log("Email notification sent successfully.");
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`[Email Notification] Email sent successfully to ${recipient} (Message ID: ${info.messageId})`);
+    return {
+      sent: true,
+      messageId: info.messageId,
+    };
   } catch (err) {
-    console.error("Email notification failed:", err.message);
+    console.error(`[Email Notification] Delivery failed: ${err.message}`);
+    return {
+      sent: false,
+      reason: err.message || "SMTP error during delivery.",
+    };
   }
+}
+
+// Helper to extract YYYY-MM-DD in Asia/Kolkata timezone (standard IST UTC+5:30)
+function getISTDateString(d) {
+  if (!d) return null;
+  const dateObj = typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())
+    ? new Date(`${d.trim()}T00:00:00+05:30`)
+    : new Date(d);
+
+  if (isNaN(dateObj.getTime())) return null;
+
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dateObj);
 }
 
 // Helper to check and reserve a slot for a given identity factor hash
@@ -144,6 +211,8 @@ async function rollbackIdentitySlot(identityHash, timestamp) {
  * 2. Identity normalization (Indian phone & email)
  * 3. Rolling 24-hour individual limits: maximum 5 requests per phone AND per email
  * 4. Atomic slot reservation to prevent race conditions
+ * 5. Strict timezone-aware validation: no past dates allowed (today & future only)
+ * 6. Transparent email dispatch reporting (leads preserved even if email fails)
  */
 export async function createCallback(req, res) {
   try {
@@ -182,23 +251,45 @@ export async function createCallback(req, res) {
       });
     }
 
-    // 4. Validate dates
-    const start = new Date(eventStartDate);
-    const end = new Date(eventEndDate);
+    // 4. Validate dates (Timezone: Asia/Kolkata — IST)
+    const startISTStr = getISTDateString(eventStartDate);
+    const endISTStr = getISTDateString(eventEndDate);
+    const todayISTStr = getISTDateString(new Date());
 
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+    if (!startISTStr || !endISTStr) {
       return res.status(400).json({
         success: false,
-        message: "Invalid dates provided.",
+        message: "Invalid dates provided. Please select valid dates.",
       });
     }
 
-    if (end < start) {
+    if (startISTStr < todayISTStr) {
+      return res.status(400).json({
+        success: false,
+        message: "Project start date cannot be in the past. Please select today or a future date.",
+      });
+    }
+
+    if (endISTStr < todayISTStr) {
+      return res.status(400).json({
+        success: false,
+        message: "Project end date cannot be in the past.",
+      });
+    }
+
+    if (endISTStr < startISTStr) {
       return res.status(400).json({
         success: false,
         message: "Event end date cannot be earlier than start date.",
       });
     }
+
+    const start = typeof eventStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(eventStartDate.trim())
+      ? new Date(`${eventStartDate.trim()}T00:00:00+05:30`)
+      : new Date(eventStartDate);
+    const end = typeof eventEndDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(eventEndDate.trim())
+      ? new Date(`${eventEndDate.trim()}T00:00:00+05:30`)
+      : new Date(eventEndDate);
 
     // 5. Rolling 24-Hour Individual Identity Rate Limit Check (Phone & Email independently limited)
     const phoneHash = getIdentityHash("phone", normalizedPhone);
@@ -249,13 +340,20 @@ export async function createCallback(req, res) {
 
       await callbackRequest.save();
 
-      // Send email notification (non-blocking)
-      sendEmailNotification(callbackRequest);
+      // 7. Dispatch email notification with honest status reporting (non-destructive)
+      let emailResult = { sent: false, reason: "Notification could not be dispatched." };
+      try {
+        emailResult = await sendEmailNotification(callbackRequest);
+      } catch (emailErr) {
+        console.error("[Email Notification] Unexpected dispatch error:", emailErr?.message || emailErr);
+        emailResult = { sent: false, reason: emailErr?.message || "Internal email dispatch error." };
+      }
 
       return res.status(201).json({
         success: true,
         message: "Thank you for contacting The Capture With Us. Your request has been received successfully, and our team will review your details and get in touch with you shortly.",
         data: callbackRequest,
+        emailNotification: emailResult,
       });
     } catch (saveError) {
       // Rollback reserved submission slots if save failed

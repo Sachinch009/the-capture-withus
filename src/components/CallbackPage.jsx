@@ -8,12 +8,22 @@ export default function CallbackPage({ setCurrentPage }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  // Compute today's date in IST (Asia/Kolkata: UTC+5:30) as YYYY-MM-DD
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => {
       const updated = { ...prev, [name]: value };
-      if (name === "eventStartDate" && !prev.eventEndDate) {
-        updated.eventEndDate = value;
+      if (name === "eventStartDate") {
+        if (!prev.eventEndDate || prev.eventEndDate < value) {
+          updated.eventEndDate = value;
+        }
       }
       return updated;
     });
@@ -27,10 +37,13 @@ export default function CallbackPage({ setCurrentPage }) {
       return;
     }
 
-    const start = new Date(form.eventStartDate);
-    const end = new Date(form.eventEndDate);
-    if (end < start) {
-      toast.error("End date cannot be earlier than start date.");
+    if (form.eventStartDate < todayStr) {
+      toast.error("Project start date cannot be in the past. Please select today or a future date.");
+      return;
+    }
+
+    if (form.eventEndDate < form.eventStartDate) {
+      toast.error("Project end date cannot be earlier than start date.");
       return;
     }
 
@@ -46,6 +59,9 @@ export default function CallbackPage({ setCurrentPage }) {
       if (data.success) {
         setSuccess(true);
         toast.success("Enquiry submitted successfully!");
+        if (data.emailNotification && !data.emailNotification.sent) {
+          console.warn("[Callback Notification]", data.emailNotification.reason);
+        }
         setForm(EMPTY_FORM);
       } else {
         toast.error(data.message || "Failed to submit enquiry. Please try again.");
@@ -229,6 +245,7 @@ export default function CallbackPage({ setCurrentPage }) {
                     value={form.eventStartDate}
                     onChange={handleInputChange}
                     required
+                    min={todayStr}
                     className="w-full px-4 py-3 rounded-xl bg-[#07070c] border border-white/[0.04] text-[#f0ede8] focus:outline-none focus:border-[#e8a020] transition-colors text-sm [color-scheme:dark]"
                   />
                 </div>
@@ -241,7 +258,7 @@ export default function CallbackPage({ setCurrentPage }) {
                     value={form.eventEndDate}
                     onChange={handleInputChange}
                     required
-                    min={form.eventStartDate}
+                    min={form.eventStartDate || todayStr}
                     className="w-full px-4 py-3 rounded-xl bg-[#07070c] border border-white/[0.04] text-[#f0ede8] focus:outline-none focus:border-[#e8a020] transition-colors text-sm [color-scheme:dark]"
                   />
                 </div>
