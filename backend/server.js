@@ -140,7 +140,8 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     uptime: process.uptime(),
-    emailConfigured: Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS),
+    emailConfigured: Boolean(process.env.RESEND_API_KEY || (process.env.EMAIL_USER && process.env.EMAIL_PASS)),
+    emailProvider: process.env.RESEND_API_KEY ? "resend-https" : (process.env.EMAIL_USER ? "smtp" : "none"),
     notifyConfigured: Boolean(process.env.NOTIFY_EMAIL || process.env.EMAIL_USER),
   });
 });

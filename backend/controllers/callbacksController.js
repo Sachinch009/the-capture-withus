@@ -63,25 +63,7 @@ async function sendEmailNotification(callbackData) {
   const emailUser = process.env.EMAIL_USER ? process.env.EMAIL_USER.trim() : "";
   const emailPass = process.env.EMAIL_PASS ? process.env.EMAIL_PASS.replace(/\s+/g, "") : "";
   const recipient = (process.env.NOTIFY_EMAIL ? process.env.NOTIFY_EMAIL.trim() : "") || emailUser;
-
-  if (!emailUser || !emailPass) {
-    console.warn(
-      "[Email Notification] Skipped: EMAIL_USER or EMAIL_PASS environment variable is missing on this server. " +
-      "To receive callback notifications in Gmail, configure EMAIL_USER, EMAIL_PASS, and NOTIFY_EMAIL in your Render dashboard environment variables."
-    );
-    return {
-      sent: false,
-      reason: "Email credentials not configured in server environment.",
-    };
-  }
-
-  const transporter = await createMailTransporter();
-  if (!transporter) {
-    return {
-      sent: false,
-      reason: "Could not initialize mail transporter.",
-    };
-  }
+  const resendApiKey = process.env.RESEND_API_KEY ? process.env.RESEND_API_KEY.trim() : "";
 
   const startDateFormatted = new Date(callbackData.eventStartDate).toLocaleDateString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -97,7 +79,7 @@ async function sendEmailNotification(callbackData) {
   });
 
   const mailOptions = {
-    from: `"The Capture With Us" <${emailUser}>`,
+    from: `"The Capture With Us" <${emailUser || "onboarding@resend.dev"}>`,
     to: recipient,
     subject: `New Callback Request — ${callbackData.name} (${callbackData.eventType})`,
     html: `
@@ -123,12 +105,69 @@ async function sendEmailNotification(callbackData) {
     `,
   };
 
+  // Option A: If RESEND_API_KEY is configured, dispatch via HTTPS API (port 443) which operates seamlessly on Render Free
+  if (resendApiKey) {
+    try {
+      const resendFrom = (process.env.RESEND_FROM ? process.env.RESEND_FROM.trim() : "") || "The Capture With Us <onboarding@resend.dev>";
+      const resendRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: resendFrom,
+          to: [recipient],
+          subject: mailOptions.subject,
+          html: mailOptions.html,
+        }),
+      });
+
+      const resendData = await resendRes.json();
+      if (!resendRes.ok) {
+        throw new Error(resendData.message || `Resend HTTP error ${resendRes.status}`);
+      }
+
+      console.log(`[Email Notification] Email sent successfully via Resend API to ${recipient} (Message ID: ${resendData.id})`);
+      return {
+        sent: true,
+        messageId: resendData.id,
+        recipient,
+      };
+    } catch (resendErr) {
+      console.error(`[Email Notification] Resend API failed: ${resendErr.message}`);
+      // Fall through to SMTP if configured
+    }
+  }
+
+  // Option B: Direct IPv4 SMTP transport (requires port 587 unblocked, e.g. local dev, paid Render tier, or VPS)
+  if (!emailUser || !emailPass) {
+    console.warn(
+      "[Email Notification] Skipped: No email credentials configured. " +
+      "On Render Free tier where outbound SMTP ports are blocked, set RESEND_API_KEY in Render environment variables. " +
+      "On paid instances, set EMAIL_USER, EMAIL_PASS, and NOTIFY_EMAIL."
+    );
+    return {
+      sent: false,
+      reason: "No email credentials configured in server environment.",
+    };
+  }
+
+  const transporter = await createMailTransporter();
+  if (!transporter) {
+    return {
+      sent: false,
+      reason: "Could not initialize mail transporter.",
+    };
+  }
+
   try {
     const info = await transporter.sendMail(mailOptions);
     console.log(`[Email Notification] Email sent successfully to ${recipient} (Message ID: ${info.messageId})`);
     return {
       sent: true,
       messageId: info.messageId,
+      recipient,
     };
   } catch (err) {
     console.error(`[Email Notification] Delivery failed: ${err.message}`);
