@@ -1,60 +1,131 @@
 import { v2 as cloudinary } from "cloudinary";
+import path from "path";
+import fs from "fs";
+
+/**
+ * Strips whitespace and surrounding single/double quotes that can be accidentally added in Render env dashboard.
+ */
+export function cleanEnv(val) {
+  if (!val || typeof val !== "string") return "";
+  let clean = val.trim();
+  if (
+    (clean.startsWith('"') && clean.endsWith('"')) ||
+    (clean.startsWith("'") && clean.endsWith("'"))
+  ) {
+    clean = clean.slice(1, -1).trim();
+  }
+  return clean;
+}
 
 /**
  * Checks if all required Cloudinary environment variables are present.
  */
 export function isCloudinaryConfigured() {
-  return Boolean(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_CLOUD_NAME.trim() &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_KEY.trim() &&
-    process.env.CLOUDINARY_API_SECRET &&
-    process.env.CLOUDINARY_API_SECRET.trim()
-  );
+  const cloudName = cleanEnv(process.env.CLOUDINARY_CLOUD_NAME);
+  const apiKey = cleanEnv(process.env.CLOUDINARY_API_KEY);
+  const apiSecret = cleanEnv(process.env.CLOUDINARY_API_SECRET);
+  const cloudUrl = cleanEnv(process.env.CLOUDINARY_URL);
+
+  return Boolean((cloudName && apiKey && apiSecret) || cloudUrl);
 }
 
-let configured = false;
-
 /**
- * Configures Cloudinary SDK singleton.
+ * Configures Cloudinary SDK.
  */
 export function initCloudinary() {
   if (!isCloudinaryConfigured()) {
     return false;
   }
 
-  if (!configured) {
+  const cloudName = cleanEnv(process.env.CLOUDINARY_CLOUD_NAME);
+  const apiKey = cleanEnv(process.env.CLOUDINARY_API_KEY);
+  const apiSecret = cleanEnv(process.env.CLOUDINARY_API_SECRET);
+  const cloudUrl = cleanEnv(process.env.CLOUDINARY_URL);
+
+  if (cloudUrl) {
     cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME.trim(),
-      api_key: process.env.CLOUDINARY_API_KEY.trim(),
-      api_secret: process.env.CLOUDINARY_API_SECRET.trim(),
+      cloudinary_url: cloudUrl,
       secure: true,
     });
-    configured = true;
+  } else {
+    cloudinary.config({
+      cloud_name: cloudName,
+      api_key: apiKey,
+      api_secret: apiSecret,
+      secure: true,
+    });
   }
 
   return true;
 }
 
 /**
+ * Tests live connection to Cloudinary using ping API.
+ */
+export async function verifyCloudinaryConnection() {
+  if (!isCloudinaryConfigured()) {
+    return {
+      configured: false,
+      connected: false,
+      reason: "Missing Cloudinary environment variables (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)",
+    };
+  }
+
+  initCloudinary();
+
+  const cloudName = cleanEnv(process.env.CLOUDINARY_CLOUD_NAME);
+  const apiKey = cleanEnv(process.env.CLOUDINARY_API_KEY);
+
+  try {
+    const res = await cloudinary.api.ping();
+    return {
+      configured: true,
+      connected: true,
+      status: res?.status || "ok",
+      cloudName: cloudName || "from-url",
+    };
+  } catch (err) {
+    console.error("[Cloudinary Diagnostic] Ping failed:", err.message || err);
+    return {
+      configured: true,
+      connected: false,
+      error: err.message || String(err),
+      http_code: err.http_code,
+      cloudNamePreview: cloudName ? `${cloudName.slice(0, 3)}***` : "none",
+      apiKeyPreview: apiKey ? `${apiKey.slice(0, 4)}***` : "none",
+    };
+  }
+}
+
+/**
  * Uploads a local file to Cloudinary.
- * @param {string} filePath - Absolute path to local file on disk
+ * @param {string} filePath - Path to local file on disk
  * @param {object} options - Upload options { isVideo, filename }
  * @returns {Promise<object>} Upload result with secure_url, public_id, etc.
  */
 export async function uploadToCloudinary(filePath, options = {}) {
-  initCloudinary();
+  if (!initCloudinary()) {
+    throw new Error("Cloudinary credentials are not configured or incomplete.");
+  }
+
+  const absolutePath = path.resolve(filePath);
+  if (!fs.existsSync(absolutePath)) {
+    throw new Error(`File to upload was not found on disk at: ${absolutePath}`);
+  }
 
   const isVideo = Boolean(options.isVideo);
   const resourceType = isVideo ? "video" : "auto";
 
-  const result = await cloudinary.uploader.upload(filePath, {
+  const result = await cloudinary.uploader.upload(absolutePath, {
     folder: "cwu",
     resource_type: resourceType,
     use_filename: true,
     unique_filename: true,
   });
+
+  if (!result || !result.secure_url) {
+    throw new Error("Cloudinary did not return a secure_url.");
+  }
 
   return {
     secure_url: result.secure_url,

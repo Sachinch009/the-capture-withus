@@ -136,18 +136,24 @@ app.use("/api/projects", projectsRoutes);
 app.use("/api/case-studies", caseStudiesRoutes);
 
 // Health check
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
+  let cloudinaryStatus = { configured: false, connected: false };
+  try {
+    const { verifyCloudinaryConnection } = await import("./utils/cloudinary.js");
+    cloudinaryStatus = await verifyCloudinaryConnection();
+  } catch (e) {
+    cloudinaryStatus = { configured: false, connected: false, error: e.message };
+  }
+
   res.json({
     status: "ok",
     uptime: process.uptime(),
     emailConfigured: Boolean(process.env.RESEND_API_KEY || (process.env.EMAIL_USER && process.env.EMAIL_PASS)),
     emailProvider: process.env.RESEND_API_KEY ? "resend-https" : (process.env.EMAIL_USER ? "smtp" : "none"),
     notifyConfigured: Boolean(process.env.NOTIFY_EMAIL || process.env.EMAIL_USER),
-    cloudinaryConfigured: Boolean(
-      process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-    ),
+    cloudinaryConfigured: cloudinaryStatus.configured,
+    cloudinaryConnected: cloudinaryStatus.connected,
+    cloudinary: cloudinaryStatus,
   });
 });
 

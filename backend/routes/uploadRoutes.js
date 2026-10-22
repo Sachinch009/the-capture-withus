@@ -152,9 +152,14 @@ router.post("/", verifyToken, (req, res) => {
           console.warn("Failed to delete temp file after Cloudinary upload:", cleanupErr.message);
         }
       } catch (cloudErr) {
-        console.error("Cloudinary upload failed, falling back to local file:", cloudErr.message || cloudErr);
-        url = getFileUrl(filename);
-        storage = "local";
+        console.error("Cloudinary upload failed:", cloudErr.message || cloudErr);
+        // Do NOT silently fall back to local disk when Cloudinary is configured!
+        // Render ephemeral disks will lose files on restart.
+        return res.status(502).json({
+          success: false,
+          message: `Cloudinary upload failed: ${cloudErr.message || "Unknown error"}. Check Cloudinary credentials in Render.`,
+          error: cloudErr.message || String(cloudErr),
+        });
       }
     }
 
