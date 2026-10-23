@@ -52,53 +52,180 @@ import ReelsManager from "../components/admin/ReelsManager";
 import TestimonialsManager from "../components/admin/TestimonialsManager";
 import FAQsManager from "../components/admin/FAQsManager";
 
+const BOOTSTRAP_CACHE_KEY = "cwu_site_bootstrap_v1";
+
+function getInitialBootstrap() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(BOOTSTRAP_CACHE_KEY) || localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed;
+  } catch (e) {
+    // Ignore parse error
+  }
+  return null;
+}
+
 function PublicSite() {
+  const cachedData = getInitialBootstrap();
+
   const [currentPage, setCurrentPage] = useState("home");
-  const [settings, setSettings] = useState(null);
-  const [services, setServices] = useState(DEFAULT_SERVICES);
-  const [projects, setProjects] = useState(DEFAULT_MAJOR_PROJECTS);
-  const [caseStudies, setCaseStudies] = useState(DEFAULT_CASE_STUDIES);
-  const [gallery, setGallery] = useState(DEFAULT_GALLERY);
-  const [reels, setReels] = useState([]);
-  const [testimonials, setTestimonials] = useState(DEFAULT_TESTIMONIALS);
-  const [faqs, setFaqs] = useState(DEFAULT_FAQS);
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState(cachedData?.settings || null);
+  const [services, setServices] = useState(
+    Array.isArray(cachedData?.services) && cachedData.services.length > 0
+      ? cachedData.services
+      : DEFAULT_SERVICES
+  );
+  const [projects, setProjects] = useState(
+    Array.isArray(cachedData?.projects) && cachedData.projects.length > 0
+      ? cachedData.projects
+      : DEFAULT_MAJOR_PROJECTS
+  );
+  const [caseStudies, setCaseStudies] = useState(
+    Array.isArray(cachedData?.caseStudies) && cachedData.caseStudies.length > 0
+      ? cachedData.caseStudies
+      : DEFAULT_CASE_STUDIES
+  );
+  const [gallery, setGallery] = useState(
+    Array.isArray(cachedData?.gallery) && cachedData.gallery.length > 0
+      ? cachedData.gallery
+      : DEFAULT_GALLERY
+  );
+  const [reels, setReels] = useState(cachedData?.reels || []);
+  const [testimonials, setTestimonials] = useState(
+    Array.isArray(cachedData?.testimonials) && cachedData.testimonials.length > 0
+      ? cachedData.testimonials
+      : DEFAULT_TESTIMONIALS
+  );
+  const [faqs, setFaqs] = useState(
+    Array.isArray(cachedData?.faqs) && cachedData.faqs.length > 0
+      ? cachedData.faqs
+      : DEFAULT_FAQS
+  );
+  // Show spinner only on the very first visit while Render responds.
+  // If cache exists, render live content immediately with 0ms latency.
+  const [loading, setLoading] = useState(!cachedData);
 
   // Sync scroll to top on page change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
-  // Robust, fault-tolerant resource fetching with Promise.allSettled
-  // If ANY individual API or database collection is down/slow, the site continues running flawlessly.
-  useEffect(() => {
-    async function fetchSafe(url) {
+  const applySettings = (settingsData) => {
+    if (!settingsData) return;
+    setSettings(settingsData);
+    if (settingsData.seo) {
+      document.title = settingsData.seo.metaTitle || "The Capture With Us";
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute("content", settingsData.seo.metaDescription || "");
+      }
+    }
+    if (settingsData.business?.favicon) {
+      const faviconLink = document.querySelector("link[rel*='icon']");
+      if (faviconLink) {
+        faviconLink.href = settingsData.business.favicon;
+      }
+    }
+  };
+
+  const applyBootstrapData = (data) => {
+    if (!data || typeof data !== "object") return false;
+    let hasAny = false;
+
+    if (data.settings) {
+      applySettings(data.settings);
+      hasAny = true;
+    }
+    if (Array.isArray(data.services) && data.services.length > 0) {
+      setServices(data.services);
+      hasAny = true;
+    }
+    if (Array.isArray(data.projects) && data.projects.length > 0) {
+      setProjects(data.projects);
+      hasAny = true;
+    }
+    if (Array.isArray(data.caseStudies) && data.caseStudies.length > 0) {
+      setCaseStudies(data.caseStudies);
+      hasAny = true;
+    }
+    if (Array.isArray(data.gallery) && data.gallery.length > 0) {
+      setGallery(data.gallery);
+      hasAny = true;
+    }
+    if (Array.isArray(data.reels)) {
+      setReels(data.reels);
+      hasAny = true;
+    }
+    if (Array.isArray(data.testimonials) && data.testimonials.length > 0) {
+      setTestimonials(data.testimonials);
+      hasAny = true;
+    }
+    if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+      setFaqs(data.faqs);
+      hasAny = true;
+    }
+
+    if (hasAny && typeof window !== "undefined") {
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        sessionStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(data));
+        localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(data));
+      } catch (e) {
+        // Ignore quota limits
+      }
+    }
+    return hasAny;
+  };
+
+  // High-performance bootstrap loading with progressive retries
+  // 1. Single /api/bootstrap roundtrip prevents connection contention on Render
+  // 2. Retries accommodate slow cold starts (15-30s) automatically
+  // 3. Stale-while-revalidate cache ensures zero-flicker future loads
+  useEffect(() => {
+    let isMounted = true;
+    let retryTimer = null;
+
+    async function fetchWithTimeout(url, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
         const res = await apiFetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
+        clearTimeout(timer);
         if (!res.ok) return null;
         const json = await res.json();
-        return json.success ? json.data : null;
+        return json?.success ? json.data : null;
       } catch (err) {
-        console.warn(`[Fault-Tolerance] API ${url} offline or timed out. Graceful fallback active.`, err);
+        clearTimeout(timer);
         return null;
       }
     }
 
-    async function fetchAllData() {
+    async function loadData(attempt = 1) {
       try {
+        // 1. Try single unified bootstrap endpoint first (1 roundtrip, avoids connection contention)
+        const bootstrapData = await fetchWithTimeout("/api/bootstrap", 25000);
+        if (bootstrapData && isMounted) {
+          const applied = applyBootstrapData(bootstrapData);
+          if (applied) {
+            setLoading(false);
+            return;
+          }
+        }
+
+        // 2. Fallback to individual endpoints if /api/bootstrap is unavailable
         const results = await Promise.allSettled([
-          fetchSafe("/api/settings"),
-          fetchSafe("/api/services"),
-          fetchSafe("/api/projects"),
-          fetchSafe("/api/case-studies"),
-          fetchSafe("/api/gallery"),
-          fetchSafe("/api/reels?activeOnly=true"),
-          fetchSafe("/api/testimonials"),
-          fetchSafe("/api/faqs"),
+          fetchWithTimeout("/api/settings", 15000),
+          fetchWithTimeout("/api/services", 15000),
+          fetchWithTimeout("/api/projects", 15000),
+          fetchWithTimeout("/api/case-studies", 15000),
+          fetchWithTimeout("/api/gallery", 15000),
+          fetchWithTimeout("/api/reels?activeOnly=true", 15000),
+          fetchWithTimeout("/api/testimonials", 15000),
+          fetchWithTimeout("/api/faqs", 15000),
         ]);
+
+        if (!isMounted) return;
 
         const [
           settingsData,
@@ -111,58 +238,49 @@ function PublicSite() {
           faqsData,
         ] = results.map((r) => (r.status === "fulfilled" ? r.value : null));
 
-        if (settingsData) {
-          setSettings(settingsData);
-          if (settingsData.seo) {
-            document.title = settingsData.seo.metaTitle || "The Capture With Us";
-            const metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) {
-              metaDesc.setAttribute("content", settingsData.seo.metaDescription || "");
-            }
-          }
-          if (settingsData.business?.favicon) {
-            const faviconLink = document.querySelector("link[rel*='icon']");
-            if (faviconLink) {
-              faviconLink.href = settingsData.business.favicon;
-            }
-          }
+        const aggregated = {
+          settings: settingsData,
+          services: servicesData,
+          projects: projectsData,
+          caseStudies: caseStudiesData,
+          gallery: galleryData,
+          reels: reelsData,
+          testimonials: testimonialsData,
+          faqs: faqsData,
+        };
+
+        const applied = applyBootstrapData(aggregated);
+        if (applied) {
+          setLoading(false);
+          return;
         }
 
-        if (servicesData && Array.isArray(servicesData) && servicesData.length > 0) {
-          setServices(servicesData);
-        }
-
-        if (projectsData && Array.isArray(projectsData) && projectsData.length > 0) {
-          setProjects(projectsData);
-        }
-
-        if (caseStudiesData && Array.isArray(caseStudiesData) && caseStudiesData.length > 0) {
-          setCaseStudies(caseStudiesData);
-        }
-
-        if (galleryData && Array.isArray(galleryData) && galleryData.length > 0) {
-          setGallery(galleryData);
-        }
-
-        if (reelsData && Array.isArray(reelsData)) {
-          setReels(reelsData);
-        }
-
-        if (testimonialsData && Array.isArray(testimonialsData) && testimonialsData.length > 0) {
-          setTestimonials(testimonialsData);
-        }
-
-        if (faqsData && Array.isArray(faqsData) && faqsData.length > 0) {
-          setFaqs(faqsData);
+        // 3. Progressive retries (accommodates Render free cold starts)
+        if (attempt < 3 && isMounted) {
+          const delay = attempt * 2000;
+          retryTimer = setTimeout(() => {
+            if (isMounted) loadData(attempt + 1);
+          }, delay);
+        } else if (isMounted) {
+          // If all attempts failed (rare offline), allow viewing default content
+          setLoading(false);
+          // And schedule background revalidation in 6s so live content pops in without refresh
+          retryTimer = setTimeout(() => {
+            if (isMounted) loadData(attempt + 1);
+          }, 6000);
         }
       } catch (err) {
-        console.error("Critical error in fetchAllData, remaining on static defaults:", err);
-      } finally {
-        setLoading(false);
+        console.error("Error loading site content:", err);
+        if (isMounted) setLoading(false);
       }
     }
 
-    fetchAllData();
+    loadData(1);
+
+    return () => {
+      isMounted = false;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, []);
 
   if (loading) {

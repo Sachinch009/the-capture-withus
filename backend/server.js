@@ -27,6 +27,7 @@ import logsRoutes from "./routes/logsRoutes.js";
 import reelsRoutes from "./routes/reelsRoutes.js";
 import projectsRoutes from "./routes/projectsRoutes.js";
 import caseStudiesRoutes from "./routes/caseStudiesRoutes.js";
+import bootstrapRoutes from "./routes/bootstrapRoutes.js";
 import { createRateLimitStore } from "./config/redisClient.js";
 import { getClientIp } from "./utils/clientIp.js";
 
@@ -134,6 +135,7 @@ app.use("/api/logs", logsRoutes);
 app.use("/api/reels", reelsRoutes);
 app.use("/api/projects", projectsRoutes);
 app.use("/api/case-studies", caseStudiesRoutes);
+app.use("/api/bootstrap", bootstrapRoutes);
 
 // Health check
 app.get("/api/health", async (req, res) => {
