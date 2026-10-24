@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Toaster } from "sonner";
@@ -38,19 +38,19 @@ import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import NotFoundPage from "../components/NotFoundPage";
 
-// Admin Components
-import AdminLayout from "../components/admin/AdminLayout";
-import AdminLogin from "../components/admin/AdminLogin";
-import Dashboard from "../components/admin/Dashboard";
-import LeadsManager from "../components/admin/LeadsManager";
-import ProjectsManager from "../components/admin/ProjectsManager";
-import CaseStudiesManager from "../components/admin/CaseStudiesManager";
-import SettingsManager from "../components/admin/SettingsManager";
-import ServicesManager from "../components/admin/ServicesManager";
-import GalleryManager from "../components/admin/GalleryManager";
-import ReelsManager from "../components/admin/ReelsManager";
-import TestimonialsManager from "../components/admin/TestimonialsManager";
-import FAQsManager from "../components/admin/FAQsManager";
+// Admin Components (Lazy loaded to reduce initial bundle size for public visitors)
+const AdminLayout = lazy(() => import("../components/admin/AdminLayout"));
+const AdminLogin = lazy(() => import("../components/admin/AdminLogin"));
+const Dashboard = lazy(() => import("../components/admin/Dashboard"));
+const LeadsManager = lazy(() => import("../components/admin/LeadsManager"));
+const ProjectsManager = lazy(() => import("../components/admin/ProjectsManager"));
+const CaseStudiesManager = lazy(() => import("../components/admin/CaseStudiesManager"));
+const SettingsManager = lazy(() => import("../components/admin/SettingsManager"));
+const ServicesManager = lazy(() => import("../components/admin/ServicesManager"));
+const GalleryManager = lazy(() => import("../components/admin/GalleryManager"));
+const ReelsManager = lazy(() => import("../components/admin/ReelsManager"));
+const TestimonialsManager = lazy(() => import("../components/admin/TestimonialsManager"));
+const FAQsManager = lazy(() => import("../components/admin/FAQsManager"));
 
 const BOOTSTRAP_CACHE_KEY = "cwu_site_bootstrap_v1";
 
@@ -376,10 +376,36 @@ export default function App() {
           <Route path="/" element={<PublicSite />} />
 
           {/* Admin Login */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin/login"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-[#07070c] flex items-center justify-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#e8a020]" />
+                  </div>
+                }
+              >
+                <AdminLogin />
+              </Suspense>
+            }
+          />
 
           {/* Protected Admin CMS */}
-          <Route path="/admin" element={<AdminLayout />}>
+          <Route
+            path="/admin"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen bg-[#07070c] flex items-center justify-center">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#e8a020]" />
+                  </div>
+                }
+              >
+                <AdminLayout />
+              </Suspense>
+            }
+          >
             <Route index element={<Dashboard />} />
             <Route path="leads" element={<LeadsManager />} />
             <Route path="projects" element={<ProjectsManager />} />

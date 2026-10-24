@@ -67,7 +67,9 @@ export default function Navbar({ currentPage, setCurrentPage, settings }) {
       return;
     }
 
-    const handleScroll = () => {
+    let ticking = false;
+
+    const updateActiveSection = () => {
       if (manualScrollTimeoutRef.current) return;
       if (currentPage !== "home") return;
 
@@ -122,7 +124,17 @@ export default function Navbar({ currentPage, setCurrentPage, settings }) {
       setActiveSection("");
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          updateActiveSection();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    updateActiveSection();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [currentPage]);

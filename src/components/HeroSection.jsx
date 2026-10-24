@@ -134,6 +134,8 @@ export default function HeroSection({ setCurrentPage, settings }) {
                   src={settings?.hero?.image1 || "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&h=600&fit=crop&q=85"}
                   alt={settings?.hero?.card1Title || "Events & Festivals"}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  priority={true}
+                  width={800}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-transparent opacity-90" />
                 <div className="absolute top-4 left-4">
@@ -157,6 +159,8 @@ export default function HeroSection({ setCurrentPage, settings }) {
                   src={settings?.hero?.image2 || "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=500&h=600&fit=crop&crop=faces&q=85"}
                   alt={settings?.hero?.card2Title || "Wedding Films"}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  priority={true}
+                  width={500}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-transparent opacity-85" />
                 <div className="absolute top-3 left-3">
